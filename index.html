@@ -1,309 +1,632 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>INXORB</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #000000;
-            color: #ffffff;
-            overflow-x: hidden;
-        }
-        .mono {
-            font-family: 'JetBrains Mono', monospace;
-        }
-        ::-webkit-scrollbar {
-            width: 4px;
-        }
-        ::-webkit-scrollbar-track {
-            background: #000;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #222;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: #444;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>INXORB</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Inter+Tight:wght@800&family=JetBrains+Mono:wght@400;500&display=swap');
+:root{color-scheme:dark;--paper:#fff;--ink:#0a0a0a;--strip:30px;--tabh:38px;--bar:0px}
+*{min-width:0}
+body{font-family:Inter,sans-serif;background:#000;color:#fff;overflow-x:clip}
+.mono{font-family:'JetBrains Mono',monospace}
+.brand-logo{display:block;width:44px;height:44px;border-radius:50%;transition:transform .3s,opacity .2s}
+.brand-logo img{display:block;width:100%;height:100%}
+.brand-logo:hover{transform:rotate(-8deg);opacity:.9}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#000}::-webkit-scrollbar-thumb{background:#222}
+.tag{font:11px 'JetBrains Mono',monospace;padding:3px 9px;border:1px solid #262626;border-radius:999px;color:#a3a3a3}
+.nav-a{position:relative;display:inline-block;padding:6px 0;line-height:1.2}
+.nav-a[aria-current=page]{color:#fff}
+.nav-a[aria-current=page]::after{content:"";position:absolute;left:50%;bottom:-4px;width:4px;height:4px;border-radius:50%;background:currentColor;transform:translateX(-50%)}
+.nav-a.nav-shop{color:#ff3b1f}.nav-a.nav-shop:hover,.nav-a.nav-shop[aria-current=page]{color:#ff6a50}
+:focus-visible{outline:2px solid #fff;outline-offset:3px}
+
+/* ---------- LOG: the simple white drawer, tabs in order ---------- */
+.drawer{position:relative}
+.folder{position:absolute;left:0;right:0;height:calc(var(--strip) + var(--tabh) + 24px)}
+.folder .body{position:absolute;left:0;right:0;top:var(--tabh);bottom:0;border:1.5px solid var(--ink);border-radius:12px 12px 0 0;background:var(--paper)}
+.folder .tab{position:absolute;top:1.5px;left:var(--x);width:var(--w);height:calc(var(--tabh) + 2px);border:1.5px solid var(--ink);border-bottom:0;border-radius:12px 12px 0 0;background:var(--paper);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 14px;color:var(--ink);text-decoration:none;z-index:1;transition:transform .25s}
+.folder .tab::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:5px;background:inherit}
+.folder .tab b{font-weight:500;font-size:clamp(15px,2vw,19px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.folder .tab small{font:11px 'JetBrains Mono',monospace;opacity:.6;white-space:nowrap}
+.folder.left .body{border-top-left-radius:0}
+.folder:hover .tab,.folder .tab:focus-visible{transform:translateY(-6px)}
+.front{position:relative;z-index:500;background:var(--paper);border-radius:8px 8px 4px 4px;height:clamp(100px,14vw,136px);margin:0 -4%;display:grid;place-items:center}
+.front::before{content:"";position:absolute;left:0;right:0;top:12px;height:1.5px;background:#d4d4d4}
+.front .label{position:absolute;top:26px;left:50%;transform:translateX(-50%);border:1.5px solid var(--ink);border-radius:4px;padding:3px 12px;font:12px 'JetBrains Mono',monospace;color:var(--ink);white-space:nowrap}
+.front .handle{width:min(220px,34%);height:22px;border-radius:999px;background:var(--ink);margin-top:30px}
+.write-link{display:block;width:max-content;margin:22px auto 0;font:13px 'JetBrains Mono',monospace;color:#8a8a8a}
+.write-link:hover{color:#fff}
+
+.sheet-wrap{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s}
+.sheet-wrap.open{opacity:1;pointer-events:auto}
+.sheet{position:relative;width:min(1000px,100%);transform:translateY(100%);transition:transform .55s cubic-bezier(.2,.85,.2,1);color:var(--ink)}
+.sheet-wrap.open .sheet{transform:none}
+.stab{position:absolute;top:0;left:var(--x);width:var(--w);height:44px;background:var(--paper);border-radius:12px 12px 0 0;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.stab::after{content:"";position:absolute;left:0;right:0;bottom:-3px;height:6px;background:var(--paper)}
+.sheet.flush .paper{border-top-left-radius:0}
+.paper h1:focus{outline:none}
+.stab b{font-weight:600;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stab small{font:11px 'JetBrains Mono',monospace;opacity:.7}
+.paper{margin-top:44px;background:var(--paper);border-radius:14px 14px 0 0;max-height:calc(100vh - 84px);overflow:auto;padding:clamp(22px,4vw,48px)}
+.paper h1{font-size:clamp(34px,5vw,52px);line-height:1.05;letter-spacing:-.03em;font-weight:500;margin:6px 0 18px}
+.paper p{font-size:17px;line-height:1.6;max-width:64ch;margin:0 0 14px;color:#2b2b2b}
+.paper img{width:100%;border-radius:8px;margin:0 0 16px;display:block}
+.paper a{color:inherit}
+.paper nav{display:flex;justify-content:space-between;gap:12px;margin-top:28px;padding-top:14px;border-top:1px solid #e5e5e5;font-size:14px}
+.paper nav a{min-height:44px;display:flex;flex-direction:column;text-decoration:none}
+.paper nav a:hover b{text-decoration:underline}
+.paper nav span{font:11px 'JetBrains Mono',monospace;color:#888}
+.close{position:absolute;top:2px;right:0;height:38px;padding:0 14px;border-radius:999px;background:#fff;color:#000;font-size:14px;display:flex;align-items:center;text-decoration:none}
+
+/* write page */
+.write{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
+.write label{display:block;font-size:13px;font-weight:600;margin:16px 0 6px;color:#ddd}
+.write input,.write select,.write textarea{width:100%;font:16px Inter,sans-serif;padding:11px 12px;border:1px solid #333;border-radius:8px;background:#0d0d0d;color:#fff}
+.write textarea{min-height:220px;resize:vertical;line-height:1.5}
+.write .hint{font-size:12px;color:#8a8a8a;margin-top:4px}
+.write pre{background:#111;border:1px solid #262626;color:#e6e6e6;border-radius:10px;padding:16px;overflow-x:auto;font:13px/1.5 'JetBrains Mono',monospace;margin:0}
+.write .copy{min-height:44px;padding:0 22px;border-radius:999px;background:#fff;color:#000;font-weight:500;margin-top:14px;border:0;cursor:pointer}
+.pv{background:#fff;color:var(--ink);border-radius:12px;padding:20px}
+.pv h3{font-size:30px;font-weight:500;letter-spacing:-.02em;margin:4px 0 12px}
+.pv p{margin:0 0 10px}
+
+.immersive>header{position:fixed!important;left:0;right:0;background:linear-gradient(rgba(0,0,0,.55),transparent)!important;border-color:transparent!important;backdrop-filter:none!important}
+.full{position:relative;height:100svh;min-height:520px;overflow:hidden;display:flex;align-items:flex-end}
+.full-bg{position:absolute;inset:0;background-size:cover;background-position:center;transform:scale(1.08);animation:settle 12s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes settle{to{transform:scale(1)}}
+.full-shade{position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.9),rgba(0,0,0,0) 60%)}
+.full-in{position:relative;width:100%;padding:0 max(4vw,20px) clamp(48px,10vh,110px);opacity:0;transform:translateY(20px);animation:rise 1s .2s cubic-bezier(.2,.8,.2,1) forwards}
+.full-kick{font-size:12px;color:#bdbdbd;letter-spacing:.08em;margin:0 0 14px}
+.full h1{margin:0;padding-bottom:.12em;font:600 clamp(64px,15vw,220px)/.9 Inter,sans-serif;letter-spacing:-.06em}
+.full-line{font-size:clamp(17px,1.8vw,21px);color:#d4d4d4;max-width:36ch;margin:22px 0 28px;font-weight:300}
+.full-btn{display:inline-flex;align-items:center;min-height:48px;padding:0 24px;border-radius:999px;background:#fff;color:#000;font-weight:500;text-decoration:none}
+.full-btn.off{background:rgba(255,255,255,.08);color:#d4d4d4;border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(6px)}
+.full-down{position:absolute;right:max(4vw,20px);bottom:clamp(48px,10vh,110px);display:flex;flex-direction:column;align-items:center;gap:10px;color:#8a8a8a;background:none;border:0;cursor:pointer;font-size:11px}
+.full-down i{width:1px;height:48px;background:linear-gradient(#8a8a8a,transparent);animation:drip 2s ease-in-out infinite}
+@keyframes drip{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+@media(max-width:700px){.full-down{display:none}}
+
+/* ---------- SHOP ---------- */
+:root{--red:#ff3b1f}
+.shop{max-width:1180px;margin:0 auto;padding:clamp(36px,6vw,72px) max(4vw,16px) 120px}
+.shop-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:clamp(28px,5vw,48px)}
+.shop-head h2{margin:0;font:600 clamp(44px,8vw,96px)/.95 Inter,sans-serif;letter-spacing:-.05em}
+.shop-head p{margin:8px 0 0;color:#9a9a9a;max-width:40ch}
+.live{display:inline-flex;align-items:center;gap:8px;font:12px 'JetBrains Mono',monospace;color:#d4d4d4;border:1px solid #2a2a2a;border-radius:999px;padding:7px 12px}
+.live i{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 0 0 rgba(255,59,31,.6);animation:ping 2s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 8px rgba(255,59,31,0)}100%{box-shadow:0 0 0 0 rgba(255,59,31,0)}}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(14px,2.4vw,28px)}
+.pcard{display:block;text-decoration:none;color:#fff;opacity:0;transform:translateY(24px);animation:rise .8s cubic-bezier(.2,.8,.2,1) forwards}
+.pcard:nth-child(2){animation-delay:.12s}.pcard:nth-child(3){animation-delay:.24s}
+@keyframes rise{to{opacity:1;transform:none}}
+.pframe{position:relative;aspect-ratio:4/5;border-radius:20px;overflow:hidden;background:#0d0d0d;border:1px solid #1f1f1f;transition:transform .5s cubic-bezier(.2,.8,.2,1),border-color .3s}
+.pcard:hover .pframe{border-color:#3a3a3a}
+.pframe::after{content:"";position:absolute;inset:0;background:radial-gradient(400px circle at var(--mx,50%) var(--my,30%),rgba(255,255,255,.08),transparent 60%);opacity:0;transition:opacity .3s;pointer-events:none}
+.pcard:hover .pframe::after{opacity:0}
+.flat{position:absolute;inset:0;display:grid;place-items:center}
+.flat>*{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.pcard:hover .flat>*{transform:translateY(-4px)}
+.flatbox .face{fill:#141414;stroke:#3a3a3a;stroke-width:1.5}
+.flatbox .vent rect{fill:#2a2a2a}
+.flatbox .mark{color:#e5e5e5}
+.flatbox.white .face{fill:#ecece9;stroke:#cfcfca}
+.flatbox.white .vent rect{fill:#cfcfca}
+.flatbox.white .mark{color:#111}
+.flatbox,.flat svg{display:block;width:100%;height:auto}
+.ptag{position:absolute;top:16px;left:16px;font:11px 'JetBrains Mono',monospace;color:#bdbdbd;border:1px solid #2e2e2e;border-radius:999px;padding:5px 10px;background:rgba(0,0,0,.4);backdrop-filter:blur(4px)}
+.pmeta{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:16px 4px 0}
+.pmeta h3{margin:0;font-size:clamp(20px,2.4vw,26px);font-weight:600;letter-spacing:-.02em}
+.pmeta small{display:block;color:#8a8a8a;font-size:14px;margin-top:2px}
+.price{font:13px 'JetBrains Mono',monospace;color:var(--red);white-space:nowrap}
+.pcard:hover h3{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.soon{border:1px dashed #2a2a2a;border-radius:20px;display:grid;place-items:center;aspect-ratio:4/5;color:#5f5f5f;font:13px 'JetBrains Mono',monospace;text-align:center;padding:20px}
+
+/* 3D stages */
+.stage{position:absolute;inset:0;perspective:1000px;display:grid;place-items:center;cursor:grab;touch-action:pan-y;user-select:none}
+.stage:active{cursor:grabbing}
+.rig{position:relative;transform-style:preserve-3d;transform:rotateX(var(--rx,-18deg)) rotateY(var(--ry,30deg))}
+.shadow{position:absolute;left:50%;bottom:16%;width:56%;height:26px;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(0,0,0,.75),transparent);filter:blur(6px)}
+.box{--w:calc(200px * var(--s,1));--h:calc(124px * var(--s,1));--d:calc(150px * var(--s,1));width:var(--w);height:var(--h)}
+.box .f{position:absolute;left:50%;top:50%;border:1px solid var(--edge);background:var(--face);backface-visibility:hidden}
+.box .fr,.box .bk{width:var(--w);height:var(--h);margin:calc(var(--h) / -2) 0 0 calc(var(--w) / -2)}
+.box .lf,.box .rt{width:var(--d);height:var(--h);margin:calc(var(--h) / -2) 0 0 calc(var(--d) / -2)}
+.box .tp,.box .bt{width:var(--w);height:var(--d);margin:calc(var(--d) / -2) 0 0 calc(var(--w) / -2)}
+.box .fr{transform:translateZ(calc(var(--d) / 2))}
+.box .bk{transform:rotateY(180deg) translateZ(calc(var(--d) / 2))}
+.box .rt{transform:rotateY(90deg) translateZ(calc(var(--w) / 2))}
+.box .lf{transform:rotateY(-90deg) translateZ(calc(var(--w) / 2))}
+.box .tp{transform:rotateX(90deg) translateZ(calc(var(--h) / 2))}
+.box .bt{transform:rotateX(-90deg) translateZ(calc(var(--h) / 2))}
+.box{--face:#151515;--edge:#3a3a3a;--mark:#f2f2f2;--vent:#262626}
+.box.white{--face:#e9e9e6;--edge:#bdbdb8;--mark:#111;--vent:#cfcfca}
+.box .fr{display:flex;align-items:flex-end;justify-content:space-between;padding:calc(14px * var(--s,1))}
+.box .fr svg{width:calc(44px * var(--s,1));height:calc(32px * var(--s,1));color:var(--mark)}
+.box .fr .led{width:calc(7px * var(--s,1));height:calc(7px * var(--s,1));border-radius:50%;background:var(--red);box-shadow:0 0 10px var(--red);animation:blink 2.6s infinite}
+@keyframes blink{50%{opacity:.35}}
+.box .fr code{position:absolute;top:calc(12px * var(--s,1));left:calc(14px * var(--s,1));font:calc(9px * var(--s,1)) 'JetBrains Mono',monospace;color:var(--mark);opacity:.6}
+.box .rt,.box .lf{background:repeating-linear-gradient(90deg,var(--face) 0 calc(10px * var(--s,1)),var(--vent) calc(10px * var(--s,1)) calc(14px * var(--s,1))) center/80% 40% no-repeat,var(--face)}
+.box .tp{background:repeating-linear-gradient(0deg,var(--face) 0 calc(9px * var(--s,1)),var(--vent) calc(9px * var(--s,1)) calc(12px * var(--s,1))) center/60% 55% no-repeat,var(--face)}
+.decals{width:calc(240px * var(--s,1));height:calc(240px * var(--s,1))}
+.decal{position:absolute;display:grid;place-items:center;animation:float 6s ease-in-out infinite}
+.decal svg{width:100%;height:100%}
+.decal:nth-child(1){width:52%;height:52%;left:2%;top:6%;--z:40px;--r:-10deg}
+.decal:nth-child(2){width:46%;height:46%;right:0;top:30%;--z:90px;--r:8deg;animation-delay:-2s}
+.decal:nth-child(3){width:40%;height:40%;left:22%;bottom:0;--z:0px;--r:-4deg;animation-delay:-4s}
+@keyframes float{0%,100%{transform:translateZ(var(--z)) rotate(var(--r)) translateY(0)}50%{transform:translateZ(var(--z)) rotate(var(--r)) translateY(-10px)}}
+.hint3d{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font:11px 'JetBrains Mono',monospace;color:#6b6b6b;white-space:nowrap}
+
+/* product page */
+.product{max-width:1180px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 120px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start}
+.product .pframe{aspect-ratio:1;position:sticky;top:110px;opacity:0;animation:rise .8s cubic-bezier(.2,.8,.2,1) forwards}
+.pinfo{opacity:0;animation:rise .8s .1s cubic-bezier(.2,.8,.2,1) forwards}
+.back{display:inline-flex;gap:8px;color:#8a8a8a;text-decoration:none;font-size:14px;margin-bottom:22px}
+.back:hover{color:#fff}
+.pinfo .kind{font:12px 'JetBrains Mono',monospace;color:#8a8a8a}
+.pinfo h1{margin:8px 0 14px;font:600 clamp(42px,6vw,76px)/.95 Inter,sans-serif;letter-spacing:-.05em}
+.pinfo .lede{font-size:18px;color:#cfcfcf;margin:18px 0 26px;max-width:44ch}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 26px}
+.opts button{min-height:42px;padding:0 18px;border-radius:999px;border:1px solid #333;background:none;color:#cfcfcf;cursor:pointer;font:500 14px Inter,sans-serif;transition:all .2s}
+.opts button[aria-pressed=true]{background:#fff;color:#000;border-color:#fff}
+.lbl{font-size:13px;color:#8a8a8a;margin-top:6px}
+.buy{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;border-radius:999px;background:var(--red);color:#fff;font:600 16px Inter,sans-serif;border:0;cursor:pointer;text-decoration:none;transition:transform .2s,filter .2s}
+.buy:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.buy.wait{background:#1a1a1a;color:#cfcfcf;border:1px solid #2e2e2e}
+.note{font-size:13px;color:#8a8a8a;margin-top:10px;min-height:20px}
+.specs{list-style:none;margin:34px 0 0;padding:0;border-top:1px solid #222}
+.specs li{padding:14px 0;border-bottom:1px solid #222;color:#cfcfcf;display:flex;gap:14px}
+.specs li span{font:12px 'JetBrains Mono',monospace;color:#5f5f5f;padding-top:3px}
+
+@media(max-width:700px){
+  :root{--strip:24px;--tabh:34px}
+  .folder .tab{padding:0 10px}.folder .tab small{display:none}.front{margin:0 -2%}
+  .write,.grid2,.product{grid-template-columns:minmax(0,1fr)}
+  .product .pframe{position:relative;top:0}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.pcard,.pinfo,.product .pframe{opacity:1;transform:none}#orb{display:none}}
+</style>
 </head>
-<body class="bg-black text-white min-h-screen flex flex-col justify-between selection:bg-white selection:text-black">
+<body class="min-h-screen flex flex-col selection:bg-white selection:text-black">
 
-    <!-- Top Header -->
-    <header class="w-full px-6 py-4 md:py-5 flex flex-col md:flex-row items-center justify-between gap-4 border-b border-neutral-900 z-50 bg-black/90 backdrop-blur-md sticky top-0">
-        <!-- Logo (Glitches Fixed) -->
-        <button onclick="switchTab('home')" class="focus:outline-none flex items-center">
-            <img src="inx_logo.svg" alt="INXORB™" class="h-10 md:h-12 w-auto transition-opacity duration-200 hover:opacity-80">
-        </button>
+<header class="w-full px-6 py-4 flex flex-col md:flex-row items-center justify-between gap-4 border-b border-neutral-900 z-50 bg-black/90 backdrop-blur-md sticky top-0">
+  <a href="#home" class="brand-logo" aria-label="INXORB home"><img src="inx_logo.svg" alt="INXORB" width="44" height="44"></a>
+  <nav id="nav" class="flex flex-wrap justify-center gap-x-7 gap-y-2 text-sm font-medium tracking-wide"></nav>
+</header>
 
-        <!-- Navigation Pillars -->
-        <nav class="flex items-center space-x-5 md:space-x-8 text-sm font-medium tracking-wide overflow-x-auto max-w-full pb-1 md:pb-0">
-            <button onclick="switchTab('freq')" id="nav-freq" class="text-neutral-400 hover:text-white transition">Freq.</button>
-            <button onclick="switchTab('dedcyte')" id="nav-dedcyte" class="text-neutral-400 hover:text-white transition">Dedcyte</button>
-            <button onclick="switchTab('systems')" id="nav-systems" class="text-neutral-400 hover:text-white transition">Systems</button>
-            <button onclick="switchTab('lab')" id="nav-lab" class="text-neutral-400 hover:text-white transition">Lab</button>
-            <button onclick="switchTab('shop')" id="nav-shop" class="text-neutral-400 hover:text-white transition">Shop</button>
-        </nav>
-    </header>
+<main id="app" class="flex-grow"></main>
 
-    <!-- Main Content Area -->
-    <main class="flex-grow relative flex items-center justify-center overflow-hidden">
-        
-        <!-- HOME VIEW (Planetary Portal) -->
-        <div id="view-home" class="absolute inset-0 flex flex-col items-center justify-center">
-            <div id="canvas-container" class="absolute inset-0 z-0"></div>
-            <div class="relative z-10 text-center pointer-events-auto px-4">
-                <p class="mono text-xs tracking-[0.3em] text-neutral-500 uppercase mb-3">OUT OF ORB // Planetary Research Terminal</p>
-                <h1 class="text-3xl md:text-5xl font-light tracking-tight text-white mb-4">INXORB</h1>
-                <p class="text-sm text-neutral-400 max-w-md mx-auto font-light leading-relaxed mb-8">
-                    An independent universe unfolding through sound, motion, and hardware.
-                </p>
-                
-                <!-- Interactive Exploration Hook -->
-                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
-                    <button onclick="switchTab('dedcyte')" class="px-6 py-3 border border-neutral-700 hover:border-white text-xs uppercase tracking-widest text-neutral-300 hover:text-white transition-all duration-300 bg-neutral-950/60 hover:bg-neutral-900 flex items-center gap-3">
-                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        <span>Explore Dedcyte Universe &rarr;</span>
-                    </button>
-                    <button onclick="switchTab('systems')" class="px-6 py-3 border border-neutral-800 hover:border-neutral-600 text-xs uppercase tracking-widest text-neutral-400 hover:text-neutral-200 transition-all duration-300">
-                        Inspect Systems
-                    </button>
-                </div>
-            </div>
-        </div>
+<footer class="w-full px-6 py-8 border-t border-neutral-900 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+  <div><span class="text-lg font-medium tracking-tight">Inxorb</span>
+    <div id="fnav" class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs mono text-neutral-400"></div></div>
+  <div class="flex gap-6 text-xs text-neutral-400 mono"><a href="#" class="hover:text-white">Contact</a><a href="#" class="hover:text-white">Press</a><a href="#" class="hover:text-white">Privacy</a></div>
+</footer>
 
-        <!-- FREQ. VIEW -->
-        <div id="view-freq" class="view-section hidden absolute inset-0 overflow-y-auto px-6 py-12 max-w-5xl mx-auto">
-            <div class="mb-12">
-                <span class="mono text-xs text-neutral-500 tracking-widest uppercase">Audio & Frequencies</span>
-                <h2 class="text-2xl font-light mt-1">Freq.</h2>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="p-6 border border-neutral-900 bg-neutral-950/40 rounded-lg hover:border-neutral-800 transition">
-                    <div class="flex justify-between items-start mb-4">
-                        <span class="mono text-xs text-neutral-500">TRK // 01</span>
-                        <span class="mono text-xs text-amber-500/80">IN DEVELOPMENT</span>
-                    </div>
-                    <h3 class="text-lg font-medium mb-1">13.8 Billion</h3>
-                    <p class="text-sm text-neutral-400 mb-6 font-light">Atmospheric scoring and sound design in production.</p>
-                    <button disabled class="px-4 py-2 border border-neutral-800 bg-neutral-900/50 text-neutral-500 text-xs font-medium rounded cursor-not-allowed">
-                        Release Pending
-                    </button>
-                </div>
-                <div class="p-6 border border-neutral-900 bg-neutral-950/40 rounded-lg hover:border-neutral-800 transition flex flex-col justify-between">
-                    <div>
-                        <div class="flex justify-between items-start mb-4">
-                            <span class="mono text-xs text-neutral-500">TRK // 02</span>
-                            <span class="mono text-xs text-neutral-600">ARCHIVE</span>
-                        </div>
-                        <h3 class="text-lg font-medium mb-1">Upcoming Drops</h3>
-                        <p class="text-sm text-neutral-400 font-light">Additional audio logs, spatial soundscapes, and frequency drops currently in preparation.</p>
-                    </div>
-                    <div class="mt-6">
-                        <span class="text-xs mono text-neutral-500">Status: Master tracks in progress</span>
-                    </div>
-                </div>
-            </div>
-        </div>
+<div class="sheet-wrap" id="wrap" aria-hidden="true"><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="s-title"></div></div>
 
-        <!-- DEDCYTE VIEW -->
-        <div id="view-dedcyte" class="view-section hidden absolute inset-0 overflow-y-auto px-6 py-12 max-w-5xl mx-auto">
-            <div class="mb-12">
-                <span class="mono text-xs text-neutral-500 tracking-widest uppercase">Motion & Cinematic Universe</span>
-                <h2 class="text-2xl font-light mt-1">DEDCYTE</h2>
-            </div>
-            <div class="border border-neutral-900 bg-neutral-950/40 rounded-lg p-8 mb-6">
-                <div class="aspect-video bg-neutral-900 rounded flex items-center justify-center mb-6 border border-neutral-800">
-                    <p class="mono text-xs text-neutral-400">[ PRE_RENDER_SEQUENCE // DEDCYTE_TEASER.MP4 ]</p>
-                </div>
-                <h3 class="text-xl font-medium mb-2">Animated Film & Interactive Media</h3>
-                <p class="text-sm text-neutral-400 font-light max-w-2xl leading-relaxed">
-                    Directed, modeled, and animated entirely within Godot Engine and Blender. Exploring isolated mechanical entities and atmospheric planetary decay.
-                </p>
-            </div>
-        </div>
+<script src="data/works.js"></script>
+<script src="data/log.js"></script>
+<script src="data/shop.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+/* ================================================================
+   1. MENU
+   ================================================================ */
+const CATEGORIES = [
+  { id:'sound',   look:'cosmos', kick:'Section 01', name:'Sound',   line:'Music, scores and soundscapes.' },
+  { id:'dedcyte', look:'decay', kick:'Section 02', name:'DEDCYTE', line:'The game.' },
+  { id:'visuals', look:'ash', kick:'Section 03', name:'Visuals', line:'Film, animation, artwork and renders.' },
+  { id:'log',     look:'night', kick:'Section 04', name:'Log',     line:'Everything made along the way: prints, rigs, tests and mistakes.' },
+  { id:'shop',    look:'ember', kick:'Section 05 · first drop coming soon', name:'Shop',    line:'Things you can take home.' },
+];
 
-        <!-- SYSTEMS VIEW -->
-        <div id="view-systems" class="view-section hidden absolute inset-0 overflow-y-auto px-6 py-12 max-w-5xl mx-auto">
-            <div class="mb-12">
-                <span class="mono text-xs text-neutral-500 tracking-widest uppercase">Hardware & Software Engineering</span>
-                <h2 class="text-2xl font-light mt-1">Systems</h2>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="p-6 border border-neutral-900 bg-neutral-950/40 rounded-lg">
-                    <span class="mono text-xs text-neutral-500">HARDWARE R&D</span>
-                    <h3 class="text-lg font-medium mt-1 mb-2">Custom Enclosures</h3>
-                    <p class="text-sm text-neutral-400 font-light mb-4">3D-printable thermal chassis and custom computer enclosures designed for repurposed hardware architectures.</p>
-                    <span class="mono text-xs text-neutral-500">Status: Prototyping</span>
-                </div>
-                <div class="p-6 border border-neutral-900 bg-neutral-950/40 rounded-lg">
-                    <span class="mono text-xs text-neutral-500">SOFTWARE UTILITIES</span>
-                    <h3 class="text-lg font-medium mt-1 mb-2">Linux Shell Scripting</h3>
-                    <p class="text-sm text-neutral-400 font-light mb-4">Custom shell utilities and automated optimization tools built for Fedora Linux environments.</p>
-                    <span class="mono text-xs text-neutral-500">Status: Deployed</span>
-                </div>
-            </div>
-        </div>
+/* WORKS, LOG and SHOP live in data/works.js, data/log.js and data/shop.js */
+const WORKS = window.WORKS || [], LOG = window.LOG || [], SHOP = window.SHOP || [];
 
-        <!-- LAB VIEW -->
-        <div id="view-lab" class="view-section hidden absolute inset-0 overflow-y-auto px-6 py-12 max-w-5xl mx-auto">
-            <div class="mb-12">
-                <span class="mono text-xs text-neutral-500 tracking-widest uppercase">Experimental R&D</span>
-                <h2 class="text-2xl font-light mt-1">Lab</h2>
-            </div>
-            <div class="p-8 border border-neutral-900 bg-neutral-950/40 rounded-lg">
-                <h3 class="text-lg font-medium mb-2">Active Experiments</h3>
-                <p class="text-sm text-neutral-400 font-light mb-6 font-light">Raw wireframes, 3D asset developments, and test telemetry.</p>
-                <div class="p-4 bg-black border border-neutral-900 rounded mono text-xs text-neutral-400">
-                    &gt; INXORB_LAB_LOG: Initializing test environment...<br>
-                    &gt; Asset pipeline: Blender -&gt; Godot -&gt; Fab Market.<br>
-                    &gt; All systems operational.
-                </div>
-            </div>
-        </div>
 
-        <!-- SHOP VIEW -->
-        <div id="view-shop" class="view-section hidden absolute inset-0 overflow-y-auto px-6 py-12 max-w-5xl mx-auto">
-            <div class="mb-12">
-                <span class="mono text-xs text-neutral-500 tracking-widest uppercase">Artifacts & Drops</span>
-                <h2 class="text-2xl font-light mt-1">Shop</h2>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-6">
-                <div class="border border-neutral-900 bg-neutral-950/40 rounded-lg p-6 flex flex-col justify-between">
-                    <div>
-                        <div class="aspect-square bg-neutral-900 rounded mb-4 flex items-center justify-center border border-neutral-800">
-                            <span class="mono text-xs text-neutral-500">OBJECT_01</span>
-                        </div>
-                        <h3 class="text-sm font-medium">Physical Artifact Drop</h3>
-                        <p class="text-xs text-neutral-400 mt-1">Limited run hardware object & decals.</p>
-                    </div>
-                    <div class="mt-6 flex items-center justify-between">
-                        <span class="mono text-xs text-neutral-300">-- CAD</span>
-                        <span class="mono text-xs text-neutral-500">Coming Soon</span>
-                    </div>
-                </div>
-            </div>
-        </div>
+/* ================================================================
+   4. ART — placeholder textures until you add real images.
+      Use look:'url(projects/dedcyte/cover.jpg)' for a real one.
+   ================================================================ */
+const grain = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E\")";
+const wire = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M0 8h16M8 0v16' stroke='%23fff' stroke-opacity='.14'/%3E%3C/svg%3E\")";
+const ART = {
+  decay:  { size:'180px 180px, cover', fill:`${grain}, radial-gradient(120% 160% at 78% 120%, #ff6a2a 0%, #8a2a12 22%, #1d0d08 48%, #050505 70%)`, fg:'#fff' },
+  cosmos: { size:'180px 180px, cover', fill:`${grain}, radial-gradient(60% 120% at 25% 50%, #e9ecff 0%, #6a7bd6 14%, #1b2147 36%, #04050c 70%)`, fg:'#fff' },
+  wire:   { size:'18px 18px, cover', fill:`${wire}, linear-gradient(180deg,#1a1a1a,#050505)`, fg:'#fff' },
+  grain:  { size:'180px 180px, cover', fill:`${grain}, linear-gradient(90deg,#2a2a2a,#8c8c8c 60%,#d9d9d9)`, fg:'#fff' },
+  white:  { fill:'#fff', fg:'#0a0a0a' },
+  black:  { fill:'#0a0a0a', fg:'#fff' },
+  red:    { fill:'#ff2a1a', fg:'#fff' },
+  ember:  { size:'180px 180px, cover', fill:`${grain}, radial-gradient(90% 110% at 70% 110%, #ff3b1f 0%, #7a1408 30%, #160504 60%, #050505 80%)`, fg:'#fff' },
+  ash:    { size:'180px 180px, cover', fill:`${grain}, radial-gradient(80% 100% at 30% 20%, #4a4a4a 0%, #1a1a1a 45%, #050505 80%)`, fg:'#fff' },
+  night:  { size:'18px 18px, cover', fill:`${wire}, radial-gradient(70% 90% at 50% 0%, #2b2b2b, #050505 75%)`, fg:'#fff' },
+};
+const art = l => ART[l] || { fill:`${l} center/cover`, fg:'#fff' };
 
-    </main>
+/* ================================================================
+   5. ENGINE — nothing to change below.
+   ================================================================ */
+const $ = id => document.getElementById(id);
+const app = $('app'), wrap = $('wrap'), sheet = $('sheet');
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const work = id => WORKS.find(w => w.id === id);
+const entry = id => LOG.find(l => l.id === id);
+const catName = id => (CATEGORIES.find(c => c.id === id) || {}).name || id;
+const code = l => 'TX_' + String(LOG.length - LOG.indexOf(l)).padStart(3, '0');
+const paint = (el, look) => { const a = art(look); el.style.setProperty('--fill', a.fill); el.style.setProperty('--fg', a.fg); el.style.setProperty('--size', a.size || 'cover'); };
+const XS = [14, 52, 4, 40, 64, 22, 46, 8, 58, 30, 70, 18];
 
-    <!-- Footer -->
-    <footer class="w-full px-6 py-8 border-t border-neutral-900 bg-black z-50 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
-        <div>
-            <span class="text-lg font-medium tracking-tight">Inxorb</span>
-            <div class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs mono text-neutral-400">
-                <button onclick="switchTab('freq')" class="hover:text-white transition">Freq. &rarr;</button>
-                <button onclick="switchTab('systems')" class="hover:text-white transition">Systems &rarr;</button>
-                <button onclick="switchTab('dedcyte')" class="hover:text-white transition">Dedcyte &rarr;</button>
-                <button onclick="switchTab('lab')" class="hover:text-white transition">Lab &rarr;</button>
-            </div>
-        </div>
-        <div class="flex items-center space-x-6 text-xs text-neutral-400 mono">
-            <a href="#" class="hover:text-white transition">Contact Us</a>
-            <a href="#" class="hover:text-white transition">Press Resources</a>
-            <a href="#" class="hover:text-white transition">Privacy Policies</a>
-        </div>
-    </footer>
+const cover = (w, cls) => `<div class="${cls} flex items-end p-3" data-look="${esc(w.look)}"><span class="mono text-xs text-white/70">${esc(w.title)}</span></div>`;
+const card = w => `
+  <a href="#${w.id}" class="group block border border-neutral-900 bg-neutral-950/40 rounded-lg overflow-hidden hover:border-neutral-700 transition">
+    ${cover(w, 'aspect-video')}
+    <div class="p-5"><div class="flex justify-between items-center gap-3 mb-2">
+      <h3 class="text-lg font-medium group-hover:underline underline-offset-4">${esc(w.title)}</h3>
+      <span class="mono text-xs text-neutral-500 whitespace-nowrap">${esc(w.status)}</span></div>
+      <p class="text-sm text-neutral-400 font-light">${esc(w.line)}</p></div>
+  </a>`;
 
-    <!-- Three.js Sphere Script -->
-    <script>
-        let scene, camera, renderer, sphere;
+function paintCovers() {
+  app.querySelectorAll('[data-look]').forEach(el => { const a = art(el.dataset.look); el.style.background = a.fill; el.style.backgroundSize = a.size || 'cover'; });
+}
 
-        function initThree() {
-            const container = document.getElementById('canvas-container');
-            if (!container) return;
+function nav(current) {
+  $('nav').innerHTML = CATEGORIES.map(c => `<a href="#${c.id}" class="nav-a${c.id === 'shop' ? ' nav-shop' : ''} text-neutral-400 hover:text-white transition" ${c.id === current ? 'aria-current="page"' : ''}>${esc(c.name)}</a>`).join('');
+  $('fnav').innerHTML = CATEGORIES.map(c => `<a href="#${c.id}" class="hover:text-white">${esc(c.name)} &rarr;</a>`).join('');
+}
 
-            scene = new THREE.Scene();
-            camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-            camera.position.z = 3.5;
+function viewHome() {
+  const latest = LOG.slice(0, 3);
+  app.innerHTML = `
+    <section class="relative h-[68vh] min-h-[420px] flex items-center justify-center overflow-hidden">
+      <div id="orb" class="absolute inset-0"></div>
+      <div class="relative text-center px-4">
+        <p class="mono text-xs tracking-[0.3em] text-neutral-500 uppercase mb-3">Out of orb</p>
+        <h1 class="text-4xl md:text-6xl font-light tracking-tight mb-4">INXORB</h1>
+        <p class="text-neutral-400 max-w-md mx-auto font-light">An independent universe unfolding through sound, motion, and hardware.</p>
+      </div>
+    </section>
+    ${WORKS.filter(w => w.featured).map((w, i) => `
+    <section class="border-t border-neutral-900 px-6 py-16 md:py-24">
+      <a href="#${w.id}" class="group max-w-5xl mx-auto grid md:grid-cols-2 gap-8 md:gap-12 items-center">
+        ${cover(w, `aspect-video rounded-lg border border-neutral-900 ${i % 2 ? 'md:order-2' : ''}`)}
+        <div><div class="flex flex-wrap gap-2 mb-4">${w.tags.map(t => `<span class="tag">${esc(catName(t))}</span>`).join('')}</div>
+          <h2 class="text-3xl md:text-5xl font-light tracking-tight mb-3">${esc(w.title)}</h2>
+          <p class="text-neutral-400 font-light mb-6">${esc(w.line)}</p>
+          <span class="text-sm border-b border-neutral-600 group-hover:border-white pb-1">Discover &rarr;</span></div>
+      </a>
+    </section>`).join('')}
+    <section class="border-t border-neutral-900 px-6 py-16">
+      <div class="max-w-5xl mx-auto">
+        <div class="flex justify-between items-baseline mb-6"><h2 class="text-2xl font-light">Latest from the log</h2><a href="#log" class="text-sm text-neutral-400 hover:text-white">Open the drawer &rarr;</a></div>
+        ${latest.map(l => `<a href="#${l.id}" class="flex justify-between gap-4 py-4 border-b border-neutral-900 hover:text-white text-neutral-300">
+          <span><span class="mono text-xs text-neutral-500 mr-4">${code(l)}</span>${esc(l.title)}</span><span class="mono text-xs text-neutral-500 whitespace-nowrap">${esc(l.date)}</span></a>`).join('')}
+      </div>
+    </section>`;
+  paintCovers(); startOrb();
+}
 
-            renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-            renderer.setSize(window.innerWidth, window.innerHeight);
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-            container.appendChild(renderer.domElement);
+function viewCategory(c) {
+  const list = WORKS.filter(w => w.tags.includes(c.id));
+  app.innerHTML = hero({ look: c.look, kick: c.kick, title: c.name, line: c.line }) + `<section class="px-6 py-16 max-w-5xl mx-auto">
+    ${list.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-6">${list.map(card).join('')}</div>` : `<p class="mono text-sm text-neutral-500">Nothing here yet. Soon.</p>`}
+  </section>`;
+  paintCovers();
+}
 
-            // Wireframe Sphere
-            const geometry = new THREE.IcosahedronGeometry(1.5, 3);
-            const material = new THREE.MeshBasicMaterial({
-                color: 0xffffff,
-                wireframe: true,
-                transparent: true,
-                opacity: 0.15
-            });
-            sphere = new THREE.Mesh(geometry, material);
-            scene.add(sphere);
+function viewWork(w) {
+  const process = LOG.filter(l => l.part === w.id);
+  const btn = w.action.href
+    ? `<a href="${esc(w.action.href)}" class="inline-block px-6 py-3 bg-white text-black text-sm font-medium rounded-full">${esc(w.action.label)}</a>`
+    : `<span class="inline-block px-6 py-3 border border-neutral-800 text-neutral-500 text-sm rounded-full">${esc(w.action.label)}</span>`;
+  app.innerHTML = `<article class="px-6 py-12 max-w-5xl mx-auto">
+    ${cover(w, 'aspect-video rounded-lg border border-neutral-900 mb-10')}
+    <div class="grid md:grid-cols-3 gap-10">
+      <div class="md:col-span-2"><h1 class="text-4xl md:text-5xl font-light tracking-tight mb-4">${esc(w.title)}</h1>
+        <p class="text-lg text-neutral-300 font-light mb-6">${esc(w.line)}</p>
+        <p class="text-neutral-400 font-light leading-relaxed mb-8">${esc(w.about)}</p>${btn}</div>
+      <dl class="text-sm space-y-4 border-t md:border-t-0 md:border-l border-neutral-900 pt-6 md:pt-0 md:pl-8">
+        <div><dt class="text-neutral-500 mb-1">Status</dt><dd>${esc(w.status)}</dd></div>
+        <div><dt class="text-neutral-500 mb-1">Year</dt><dd>${esc(w.year)}</dd></div>
+        <div><dt class="text-neutral-500 mb-2">Found in</dt><dd class="flex flex-wrap gap-2">${w.tags.map(t => `<a href="#${t}" class="tag hover:text-white">${esc(catName(t))}</a>`).join('')}</dd></div>
+      </dl>
+    </div>
+    ${process.length ? `<div class="mt-16"><h2 class="text-sm text-neutral-500 mb-2">The process</h2>
+      ${process.map(l => `<a href="#${l.id}" class="flex justify-between gap-4 py-4 border-b border-neutral-900 text-neutral-300 hover:text-white">
+        <span><span class="mono text-xs text-neutral-500 mr-4">${code(l)}</span>${esc(l.title)}</span><span class="mono text-xs text-neutral-500 whitespace-nowrap">${esc(l.date)}</span></a>`).join('')}</div>` : ''}
+  </article>`;
+  paintCovers();
+}
 
-            // Inner core
-            const coreGeo = new THREE.IcosahedronGeometry(1.2, 2);
-            const coreMat = new THREE.MeshBasicMaterial({
-                color: 0xffffff,
-                wireframe: true,
-                transparent: true,
-                opacity: 0.05
-            });
-            const core = new THREE.Mesh(coreGeo, coreMat);
-            scene.add(core);
+/* ---------- full-screen hero, used by every section and every work ---------- */
+function hero(o) {
+  document.body.classList.add('immersive');
+  return `<section class="full">
+      <div class="full-bg" data-look="${esc(o.look || 'ash')}"></div><div class="full-shade"></div>
+      <div class="full-in">
+        ${o.kick ? `<p class="mono full-kick">${esc(o.kick)}</p>` : ''}
+        <h1 style="font-size:min(15vw, ${(150 / Math.max(String(o.title).length, 1)).toFixed(1)}vw, 220px)">${esc(o.title)}</h1>
+        ${o.line ? `<p class="full-line">${esc(o.line)}</p>` : ''}
+        ${o.btn || ''}
+      </div>
+      <button class="full-down" type="button" data-down aria-label="Scroll down"><span class="mono">scroll</span><i></i></button>
+    </section><div id="more"></div>`;
+}
+document.addEventListener('click', e => { if (e.target.closest('[data-down]')) $('more').scrollIntoView({ behavior: 'smooth' }); });
 
-            window.addEventListener('resize', onWindowResize);
-            animate();
-        }
+function viewFull(w) {
+  const process = LOG.filter(l => l.part === w.id);
+  const act = w.action || {};
+  const btn = act.label ? (act.href ? `<a class="full-btn" href="${esc(act.href)}">${esc(act.label)}</a>` : `<span class="full-btn off">${esc(act.label)}</span>`) : '';
+  app.innerHTML = hero({ look: w.look, kick: `${w.kind || catName(w.tags[0])} · ${w.status} · ${w.year}`, title: w.title, line: w.line, btn }) + `
+    <article class="px-6 py-20 max-w-5xl mx-auto">
+      <p class="text-xl md:text-2xl text-neutral-300 font-light leading-relaxed max-w-3xl">${esc(w.about)}</p>
+      <div class="flex flex-wrap gap-2 mt-8">${w.tags.map(t => `<a href="#${t}" class="tag hover:text-white">${esc(catName(t))}</a>`).join('')}</div>
+      ${process.length ? `<div class="mt-16"><h2 class="text-sm text-neutral-500 mb-2">The process</h2>
+        ${process.map(l => `<a href="#${l.id}" class="flex justify-between gap-4 py-4 border-b border-neutral-900 text-neutral-300 hover:text-white">
+          <span><span class="mono text-xs text-neutral-500 mr-4">${code(l)}</span>${esc(l.title)}</span><span class="mono text-xs text-neutral-500 whitespace-nowrap">${esc(l.date)}</span></a>`).join('')}</div>` : ''}
+    </article>`;
+  paintCovers();
+}
 
-        function animate() {
-            requestAnimationFrame(animate);
-            if (sphere) {
-                sphere.rotation.x += 0.001;
-                sphere.rotation.y += 0.0015;
-            }
-            if (renderer && scene && camera) {
-                renderer.render(scene, camera);
-            }
-        }
+/* ---------- Log: a simple white drawer, tabs in order ---------- */
+const two = n => String(n).padStart(2, '0');
+const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const niceDate = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? `${MONTHS[+m[2] - 1]} ${+m[3]}, ${m[1]}` : esc(d); };
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
+const tabPos = i => { const d = $('drawer'), narrow = d && d.clientWidth < 560, cols = narrow ? 2 : 3, w = narrow ? 50 : 100 / 3; return { w, x: (i % cols) * w }; };
 
-        function onWindowResize() {
-            if (!camera || !renderer) return;
-            camera.aspect = window.innerWidth / window.innerHeight;
-            camera.updateProjectionMatrix();
-            renderer.setSize(window.innerWidth, window.innerHeight);
-        }
+function viewLog() {
+  const c = CATEGORIES.find(c => c.id === 'log');
+  app.innerHTML = hero({ look: c.look, kick: c.kick, title: c.name, line: c.line }) + `
+  <section class="max-w-[1000px] mx-auto px-6 pt-20 pb-28">
+    <div class="drawer" id="drawer" role="list">${LOG.map((l, i) => `
+      <div class="folder" role="listitem" style="z-index:${i + 1}">
+        <div class="body"></div><a class="tab" href="#${esc(l.id)}"><b>${esc(l.title)}</b><small>${code(l)}</small></a>
+      </div>`).join('')}</div>
+    <div class="front" aria-hidden="true"><div class="label">INXORB // LOG</div><div class="handle"></div></div>
+    <a class="write-link" href="#write">+ write a new entry</a>
+  </section>`;
+  paintCovers(); layoutDrawer();
+}
 
-        // Tab Switching Logic
-        function switchTab(tabId) {
-            document.getElementById('view-home').classList.add('hidden');
-            document.querySelectorAll('.view-section').forEach(el => el.classList.add('hidden'));
+function layoutDrawer() {
+  const d = $('drawer'); if (!d) return;
+  const cs = getComputedStyle(document.documentElement);
+  const strip = parseFloat(cs.getPropertyValue('--strip')), tabh = parseFloat(cs.getPropertyValue('--tabh'));
+  const gap = Math.max(strip, Math.min(64, 180 / Math.max(LOG.length, 1)));   /* few entries → more of each folder shows */
+  d.querySelectorAll('.folder').forEach((el, i) => {
+    const p = tabPos(i);
+    el.style.setProperty('--w', p.w + '%'); el.style.setProperty('--x', p.x + '%');
+    el.classList.toggle('left', p.x === 0);
+    el.style.height = `${gap + tabh + 24}px`;
+    el.style.transform = `translateY(${i * gap}px)`;
+  });
+  d.style.height = `${LOG.length * gap + tabh}px`;
+}
 
-            ['freq', 'dedcyte', 'systems', 'lab', 'shop'].forEach(t => {
-                const btn = document.getElementById(`nav-${t}`);
-                if (btn) {
-                    btn.classList.remove('text-white', 'font-semibold');
-                    btn.classList.add('text-neutral-400');
-                }
-            });
+function openSheet(l) {
+  const i = LOG.indexOf(l), p = tabPos(i), w = l.part && work(l.part);
+  const older = LOG[i + 1], newer = LOG[i - 1];
+  const paras = String(l.body || '').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
+  sheet.style.setProperty('--x', p.x + '%'); sheet.style.setProperty('--w', p.w + '%'); sheet.classList.toggle('flush', p.x === 0);
+  sheet.innerHTML = `
+    <a class="close" id="close" href="#log">Put back ✕</a>
+    <div class="stab"><b>${esc(l.title)}</b><small>${code(l)}</small></div>
+    <div class="paper">
+      <p class="mono" style="font-size:12px;color:#888;margin:0">${code(l)} // ${niceDate(l.date)}${w ? ` // part of <a href="#${esc(w.id)}">${esc(w.title)}</a>` : ''}</p>
+      <h1 id="s-title" tabindex="-1">${esc(l.title)}</h1>
+      ${(l.images || []).map(src => `<img src="${esc(src)}" alt="">`).join('')}
+      ${paras.map(s => `<p>${esc(s).replace(/\n/g, '<br>')}</p>`).join('')}
+      <nav>
+        ${older ? `<a href="#${esc(older.id)}"><span>← ${code(older)}</span><b>${esc(older.title)}</b></a>` : '<span></span>'}
+        ${newer ? `<a href="#${esc(newer.id)}" style="text-align:right"><span>${code(newer)} →</span><b>${esc(newer.title)}</b></a>` : '<span></span>'}
+      </nav>
+    </div>`;
+  wrap.classList.add('open'); wrap.setAttribute('aria-hidden', 'false');
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => $('s-title') && $('s-title').focus({ preventScroll: true }), 60);
+}
+function closeSheet() { wrap.classList.remove('open'); wrap.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; }
 
-            if (tabId === 'home') {
-                document.getElementById('view-home').classList.remove('hidden');
-                if (!renderer) {
-                    initThree();
-                }
-            } else {
-                const target = document.getElementById(`view-${tabId}`);
-                if (target) {
-                    target.classList.remove('hidden');
-                }
-                const activeBtn = document.getElementById(`nav-${tabId}`);
-                if (activeBtn) {
-                    activeBtn.classList.remove('text-neutral-400');
-                    activeBtn.classList.add('text-white', 'font-semibold');
-                }
-            }
-        }
+/* ---------- #write: makes the code for a new entry ---------- */
+function viewWrite() {
+  app.innerHTML = `<section class="px-6 pt-12 pb-32 max-w-5xl mx-auto">
+    <h2 class="text-3xl font-light mb-2">Write a log entry</h2>
+    <p class="text-neutral-400 font-light mb-6 max-w-2xl">Fill this in, press Copy, then paste it into <span class="mono text-white">data/log.js</span> right under the line <span class="mono text-white">window.LOG = [</span>. Nothing is saved on this page.</p>
+    <div class="write">
+      <form id="wf" autocomplete="off">
+        <label for="f-title">Title</label><input id="f-title" value="">
+        <label for="f-date">Date</label><input id="f-date" type="date" value="${today()}">
+        <label for="f-part">Part of</label><select id="f-part"><option value="">Nothing, on its own</option>${WORKS.map(w => `<option value="${esc(w.id)}">${esc(w.title)}</option>`).join('')}</select>
+        <label for="f-img">Images</label><input id="f-img" placeholder="photo-1.jpg, photo-2.jpg">
+        <div class="hint">File names only. Upload the files to the /log folder of the site.</div>
+        <label for="f-body">What happened?</label><textarea id="f-body"></textarea>
+        <div class="hint">Leave an empty line between paragraphs.</div>
+      </form>
+      <div>
+        <label>Preview</label><div class="pv" id="pv"></div>
+        <label>Code to paste</label><pre id="out"></pre>
+        <button class="copy" id="copy" type="button">Copy</button> <span id="copied" class="mono text-xs text-neutral-400"></span>
+      </div>
+    </div>
+  </section>`;
+  const f = id => $(id).value;
+  const slug = s => s.toLowerCase().normalize('NFKD').replace(/[^\w\s-]/g, '').trim().replace(/[\s_]+/g, '-').replace(/-+/g, '-') || 'entry';
+  const q = s => String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+  const update = () => {
+    const imgs = f('f-img').split(',').map(s => s.trim()).filter(Boolean).map(s => s.startsWith('log/') ? s : 'log/' + s);
+    const body = f('f-body').replace(/\\/g, '\\\\').replace(/`/g, '\\`').replace(/\$\{/g, '\\${');
+    $('out').textContent =
+`  {
+    id: '${q(slug(f('f-title')))}',
+    title: '${q(f('f-title'))}',
+    date: '${q(f('f-date'))}',
+    part: '${q(f('f-part'))}',
+    images: [${imgs.map(s => `'${q(s)}'`).join(', ')}],
+    body: \`${body}\`
+  },`;
+    $('pv').innerHTML = `<p class="mono" style="font-size:12px;color:#888;margin:0">TX_${String(LOG.length + 1).padStart(3, '0')} // ${niceDate(f('f-date'))}</p>
+      <h3>${esc(f('f-title') || 'Title')}</h3>${f('f-body').split(/\n\s*\n/).filter(s => s.trim()).map(s => `<p>${esc(s)}</p>`).join('') || '<p style="color:#999">What happened…</p>'}
+      ${imgs.length ? `<p class="mono" style="font-size:12px;color:#888">+ ${imgs.length} image${imgs.length > 1 ? 's' : ''}</p>` : ''}`;
+  };
+  $('wf').addEventListener('input', update);
+  $('copy').addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText($('out').textContent); $('copied').textContent = 'Copied.'; }
+    catch (e) { const r = document.createRange(); r.selectNodeContents($('out')); const s = getSelection(); s.removeAllRanges(); s.addRange(r); $('copied').textContent = 'Selected. Press Cmd+C.'; }
+  });
+  update();
+}
 
-        window.addEventListener('DOMContentLoaded', () => {
-            initThree();
-        });
-    </script>
+/* ---------- SHOP ---------- */
+const product = id => SHOP.find(p => p.id === id);
+const FISH = '<svg viewBox="0 0 120 90" fill="none"><path d="M14 8 Q2 45 14 82M106 8 Q118 45 106 82" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M34 26 L58 50 M34 74 L58 50" stroke="currentColor" stroke-width="6"/><path d="M52 50 L72 30 L92 50 L72 70 Z" fill="currentColor"/></svg>';
+const sticker = (bg, fg, ring, shape) => `<svg viewBox="0 0 100 100">${shape === 'circle'
+  ? `<circle cx="50" cy="50" r="46" fill="${bg}" stroke="${ring}" stroke-width="4"/>`
+  : `<rect x="4" y="4" width="92" height="92" rx="${shape === 'pill' ? 46 : 18}" fill="${bg}" stroke="${ring}" stroke-width="4"/>`}
+  <g transform="translate(20 27) scale(.5)" color="${fg}">${FISH.replace(/<\/?svg[^>]*>/g, '')}</g></svg>`;
+
+function previewHTML(p, scale, opt) {
+  const white = opt === 'White';
+  if (p.preview === 'box') return `<div class="flat"><svg viewBox="0 0 220 150" class="flatbox${white ? ' white' : ''}" style="width:${Math.round(46 * scale)}%">
+      <rect x="1" y="1" width="218" height="148" rx="8" class="face"/>
+      <g class="vent">${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${150 + i * 9}" y="22" width="3" height="34" rx="1.5"/>`).join('')}</g>
+      <g transform="translate(18 104) scale(.3)" class="mark">${FISH.replace(/<\/?svg[^>]*>/g, '')}</g>
+      <circle cx="198" cy="128" r="3" fill="#ff3b1f"/></svg></div>`;
+  if (p.preview === 'decals') return `<div class="flat"><div style="width:${Math.round(34 * scale)}%">${sticker('#0a0a0a', '#fff', '#fff', 'square')}</div></div>`;
+  return `<img src="${esc(p.preview)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`;
+}
+
+function viewShop() {
+  const c = CATEGORIES.find(c => c.id === 'shop');
+  app.innerHTML = hero({ look: c.look, kick: c.kick, title: c.name, line: 'Objects from the INXORB lab. Made in small numbers, by hand.' }) + `<section class="shop">
+    <div class="grid2">
+      ${SHOP.map(p => `<a class="pcard" href="#${esc(p.id)}">
+        <div class="pframe" data-tilt><span class="ptag">${esc(p.kind)}</span>${previewHTML(p, 1)}</div>
+        <div class="pmeta"><div><h3>${esc(p.name)}</h3><small>${esc(p.line)}</small></div><span class="price">${esc(p.price || 'Soon')}</span></div>
+      </a>`).join('')}
+    </div>
+  </section>`;
+  paintCovers(); startStages();
+}
+
+function viewProduct(p) {
+  let opt = p.options[0] || '';
+  const others = SHOP.filter(o => o !== p);
+  app.innerHTML = `<section class="product">
+    <div class="pframe" id="pf">${previewHTML(p, 1.5, opt)}</div>
+    <div class="pinfo">
+      <a class="back" href="#shop">← Shop</a>
+      <div class="kind">${esc(p.kind)} · ${esc(p.status)}</div>
+      <h1>${esc(p.name)}</h1>
+      <span class="price" style="font-size:15px">${esc(p.price || 'Price announced with the drop')}</span>
+      <p class="lede">${esc(p.line)}</p>
+      ${p.options.length ? `<div class="lbl">Finish</div><div class="opts" id="opts">${p.options.map(o => `<button type="button" data-opt="${esc(o)}" aria-pressed="${o === opt}">${esc(o)}</button>`).join('')}</div>` : ''}
+      ${p.buy ? `<a class="buy" href="${esc(p.buy)}">Buy${p.price ? ' · ' + esc(p.price) : ''}</a>`
+              : `<button class="buy wait" id="buy" type="button">Coming soon</button>`}
+      <div class="note" id="note"></div>
+      <ul class="specs">${p.details.map((d, i) => `<li><span>${two(i + 1)}</span>${esc(d)}</li>`).join('')}</ul>
+      ${others.length ? `<div class="lbl" style="margin:40px 0 12px">Also in the shop</div>
+        ${others.map(o => `<a class="pcard" href="#${esc(o.id)}" style="max-width:260px"><div class="pframe" data-tilt style="aspect-ratio:1">${previewHTML(o, 1)}</div>
+          <div class="pmeta"><div><h3 style="font-size:17px">${esc(o.name)}</h3></div><span class="price">${esc(o.price || 'Soon')}</span></div></a>`).join('')}` : ''}
+    </div>
+  </section>`;
+  const opts = $('opts');
+  if (opts) opts.addEventListener('click', e => {
+    const b = e.target.closest('[data-opt]'); if (!b) return;
+    opt = b.dataset.opt;
+    opts.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    const box = $('pf').querySelector('.flatbox'); if (box) box.classList.toggle('white', opt === 'White');
+  });
+  const buy = $('buy');
+  if (buy) buy.addEventListener('click', () => { $('note').textContent = 'Not on sale yet. New drops are announced in the Log first.'; });
+  startStages();
+}
+
+/* 3D: slow spin, drag to turn, tilt toward the cursor */
+let stages = [], spin = 0;
+function startStages() {
+  cancelAnimationFrame(spin); return; /* flat previews: no motion for now */
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  stages = [...app.querySelectorAll('[data-stage]')].map((el, i) => { const rig = el.querySelector('.rig'), sway = rig.classList.contains('decals'); return { el, rig, sway, ph: i * 1.7, ry: sway ? 0 : 30 + i * 40, rx: sway ? -8 : -18, drag: null, hover: 0, tx: 0, ty: 0 }; });
+  stages.forEach(s => {
+    const frame = s.el.closest('[data-tilt]') || s.el.parentElement;
+    frame.addEventListener('pointermove', e => {
+      const r = frame.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      frame.style.setProperty('--mx', px * 100 + '%'); frame.style.setProperty('--my', py * 100 + '%');
+      s.tx = (px - .5) * 24; s.ty = (py - .5) * -14; s.hover = 1;
+      if (s.drag) { s.ry = s.drag.ry + (e.clientX - s.drag.x) * .5; if (s.sway) s.ry = Math.max(-45, Math.min(45, s.ry)); s.rx = Math.max(-60, Math.min(30, s.drag.rx - (e.clientY - s.drag.y) * .3)); }
+    });
+    frame.addEventListener('pointerleave', () => { s.hover = 0; s.tx = 0; s.ty = 0; });
+    s.el.addEventListener('pointerdown', e => {
+      if (!s.el.closest('#pf')) return;
+      s.drag = { x: e.clientX, y: e.clientY, ry: s.ry, rx: s.rx }; s.el.setPointerCapture(e.pointerId);
+    });
+    s.el.addEventListener('pointerup', () => { s.drag = null; });
+    s.el.addEventListener('pointercancel', () => { s.drag = null; });
+  });
+  const loop = () => {
+    const t = performance.now() / 1000;
+    stages.forEach(s => {
+      if (!s.drag && !still && !s.sway) s.ry += s.hover ? .5 : .18;
+      const sw = s.sway && !still ? Math.sin(t * .6 + s.ph) * 18 : 0;
+      s.rig.style.setProperty('--ry', (s.ry + sw + s.tx).toFixed(2) + 'deg');
+      s.rig.style.setProperty('--rx', (s.rx + s.ty).toFixed(2) + 'deg');
+    });
+    spin = requestAnimationFrame(loop);
+  };
+  if (stages.length) loop();
+}
+
+/* ---------- router: #home #sound #log #write #shop #dedcyte #the-fish #buy-object-01 ---------- */
+let shown = '';
+function route() {
+  const id = (location.hash || '#home').slice(1) || 'home';
+  const c = CATEGORIES.find(c => c.id === id), w = work(id), l = entry(id), p = product(id);
+  if (l) {
+    if (shown !== 'log') { stopOrb(); cancelAnimationFrame(spin); document.body.classList.remove('immersive'); nav('log'); viewLog(); shown = 'log'; window.scrollTo(0, 0); }
+    openSheet(l); return;
+  }
+  if (wrap.classList.contains('open')) closeSheet();
+  stopOrb(); cancelAnimationFrame(spin); document.body.classList.remove('immersive');
+  if (w) { nav(CATEGORIES.some(c => c.id === w.id) ? w.id : w.tags[0]); viewFull(w); window.scrollTo(0, 0); }
+  else if (id === 'log') { if (shown !== 'log') { nav('log'); viewLog(); window.scrollTo(0, 0); } }
+  else if (id === 'write') { nav('log'); viewWrite(); window.scrollTo(0, 0); }
+  else if (id === 'shop') { nav('shop'); viewShop(); window.scrollTo(0, 0); }
+  else if (p) { nav('shop'); viewProduct(p); window.scrollTo(0, 0); }
+  else if (c) { nav(c.id); viewCategory(c); window.scrollTo(0, 0); }
+  else if (w) { nav(w.tags[0]); viewWork(w); window.scrollTo(0, 0); }
+  else { nav(''); viewHome(); window.scrollTo(0, 0); }
+  shown = id;
+}
+
+/* ---------- the wireframe orb ---------- */
+let renderer, frame;
+function startOrb() {
+  const box = $('orb'); if (!box || typeof THREE === 'undefined') return;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(60, box.clientWidth / box.clientHeight, .1, 100);
+  cam.position.z = 3.5;
+  renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(box.clientWidth, box.clientHeight);
+  box.appendChild(renderer.domElement);
+  const m = o => new THREE.MeshBasicMaterial({ color:0xffffff, wireframe:true, transparent:true, opacity:o });
+  const s = new THREE.Mesh(new THREE.IcosahedronGeometry(1.5, 3), m(.15)); scene.add(s);
+  scene.add(new THREE.Mesh(new THREE.IcosahedronGeometry(1.2, 2), m(.05)));
+  const loop = () => { frame = requestAnimationFrame(loop); s.rotation.x += .001; s.rotation.y += .0015; renderer.render(scene, cam); };
+  loop();
+  window.onresize = () => { if (!renderer) return; cam.aspect = box.clientWidth / box.clientHeight; cam.updateProjectionMatrix(); renderer.setSize(box.clientWidth, box.clientHeight); };
+}
+function stopOrb() { if (frame) cancelAnimationFrame(frame); if (renderer) { renderer.dispose(); renderer = null; } window.onresize = null; }
+
+wrap.addEventListener('click', e => { if (e.target === wrap || e.target === sheet) location.hash = 'log'; });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && wrap.classList.contains('open')) location.hash = 'log'; });
+window.addEventListener('hashchange', route);
+const ro = new ResizeObserver(() => layoutDrawer()); ro.observe(document.body);
+route();
+}
+</script>
 </body>
 </html>
