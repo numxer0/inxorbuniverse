@@ -58,7 +58,7 @@ body{font-family:Inter,sans-serif;background:#000;color:#fff;overflow-x:clip}
 .paper nav a{min-height:44px;display:flex;flex-direction:column;text-decoration:none}
 .paper nav a:hover b{text-decoration:underline}
 .paper nav span{font:11px 'JetBrains Mono',monospace;color:#888}
-.close{position:absolute;top:2px;right:0;height:38px;padding:0 14px;border-radius:999px;background:#fff;color:#000;font-size:14px;display:flex;align-items:center;text-decoration:none}
+.close{position:absolute;top:2px;right:0;height:38px;min-width:38px;justify-content:center;font-weight:600;font-size:18px!important;padding:0 14px;border-radius:999px;background:#fff;color:#000;font-size:14px;display:flex;align-items:center;text-decoration:none}
 
 /* write page */
 .write{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px)}
@@ -376,7 +376,7 @@ const two = n => String(n).padStart(2, '0');
 const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const niceDate = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? `${MONTHS[+m[2] - 1]} ${+m[3]}, ${m[1]}` : esc(d); };
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`; };
-const tabPos = i => { const d = $('drawer'), narrow = d && d.clientWidth < 560, cols = narrow ? 2 : 3, w = narrow ? 50 : 100 / 3; return { w, x: (i % cols) * w }; };
+const tabPos = i => { const d = $('drawer'), narrow = d && d.clientWidth < 560; return { w: narrow ? 62 : 36, x: 0 }; };   /* every tab on the left */
 
 function viewLog() {
   const c = CATEGORIES.find(c => c.id === 'log');
@@ -396,7 +396,7 @@ function layoutDrawer() {
   const d = $('drawer'); if (!d) return;
   const cs = getComputedStyle(document.documentElement);
   const strip = parseFloat(cs.getPropertyValue('--strip')), tabh = parseFloat(cs.getPropertyValue('--tabh'));
-  const gap = Math.max(strip, Math.min(64, 180 / Math.max(LOG.length, 1)));   /* few entries → more of each folder shows */
+  const gap = Math.max(tabh + 12, strip, Math.min(64, 180 / Math.max(LOG.length, 1)));   /* tabs stack without covering each other */
   d.querySelectorAll('.folder').forEach((el, i) => {
     const p = tabPos(i);
     el.style.setProperty('--w', p.w + '%'); el.style.setProperty('--x', p.x + '%');
@@ -413,7 +413,7 @@ function openSheet(l) {
   const paras = String(l.body || '').split(/\n\s*\n/).map(s => s.trim()).filter(Boolean);
   sheet.style.setProperty('--x', p.x + '%'); sheet.style.setProperty('--w', p.w + '%'); sheet.classList.toggle('flush', p.x === 0);
   sheet.innerHTML = `
-    <a class="close" id="close" href="#log">Put back ✕</a>
+    <a class="close" id="close" href="#log" aria-label="Put back">/</a>
     <div class="stab"><b>${esc(l.title)}</b><small>${code(l)}</small></div>
     <div class="paper">
       <p class="mono" style="font-size:12px;color:#888;margin:0">${code(l)} // ${niceDate(l.date)}${w ? ` // part of <a href="#${esc(w.id)}">${esc(w.title)}</a>` : ''}</p>
