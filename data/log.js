@@ -15,16 +15,28 @@ window.LOG = [
     date: '2026-12-02',
     part: '',
     images: [],
-    body: `The one behind the orb.
+    body: `INX XERO is a device. The first real object to come out of the orb.
 
-(Write this one in your own words.)`
+It starts with a 3D-printed chassis: designing it, printing it, finding out what doesn't fit, and printing it again. Every version gets logged here.
+
+It's the first product, but it's not for sale. This one is for building, testing and learning. Whatever comes next in the Shop starts from what INX XERO teaches.`
   },
   {
     id: 'the-fish',
-    title: 'The fish',
+    title: 'The FISH',
     date: '2026-08-01',
     part: '',
     images: [],
-    body: `The mark: a fish at the edge of its bowl. Out of orb.`
+    body: `There was a fish in a bowl. The bowl was the whole world: clear, round, safe, and the same in every direction.
+
+One day it jumped.
+
+Not because the bowl was bad, but because it could see something on the other side of the glass, and it couldn't stop looking.
+
+Outside the bowl there is no water. It's the most dangerous thing a fish can do. It's also the only way to find out what's out there.
+
+That's the mark. A fish at the edge of its bowl, halfway out. Out of orb.
+
+Everything here starts with that jump.`
   }
 ];
