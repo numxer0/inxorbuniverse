@@ -99,15 +99,33 @@ body{font-family:Inter,sans-serif;background:#000;color:#fff;overflow-x:clip}
 .full.bare{height:30svh;min-height:200px}
 .vh{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-canvas.ht{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
-canvas.ht-ring{-webkit-mask-image:radial-gradient(circle at 50% 50%,transparent 0 34%,#000 62%);mask-image:radial-gradient(circle at 50% 50%,transparent 0 34%,#000 62%)}
+canvas.ht{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.home-full canvas.ht{opacity:.4}
+
+.full .full-bg{opacity:0}
+.home-full .full-bg{opacity:1}
+.full::after{content:"";position:absolute;left:0;right:0;top:-30%;height:30%;pointer-events:none;background:linear-gradient(transparent,rgba(255,255,255,.035),transparent);animation:roll 9s linear infinite}
+@keyframes roll{to{transform:translateY(440%)}}
+#burst{position:fixed;inset:0;width:100%;height:100%;z-index:3000;pointer-events:none;opacity:0}
 .orb-css{position:absolute;left:50%;top:50%;width:min(56vh,70vw);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:1px solid rgba(255,255,255,.14);
   background:repeating-radial-gradient(circle,transparent 0 22px,rgba(255,255,255,.05) 22px 23px);animation:breathe 8s ease-in-out infinite}
 @keyframes breathe{50%{transform:translate(-50%,-50%) scale(1.03)}}
 #orb{position:absolute;inset:0}
 #orb canvas{position:absolute;inset:0;width:100%;height:100%}
-.home-full canvas.ht-ring{opacity:.55;-webkit-mask-image:radial-gradient(circle at 50% 40%,transparent 0 34%,#000 70%);mask-image:radial-gradient(circle at 50% 40%,transparent 0 34%,#000 70%)}
-@media(min-width:901px){.home-full canvas.ht-ring{-webkit-mask-image:radial-gradient(circle at 64% 46%,transparent 0 30%,#000 62%);mask-image:radial-gradient(circle at 64% 46%,transparent 0 30%,#000 62%)}}
+@media(min-width:901px){}
+
+
+/* menu hides on scroll down (logo stays), comes back on scroll up */
+#hdr,#hdr nav{transition:background-color .35s,backdrop-filter .35s,opacity .3s,transform .3s}
+#hdr.tucked{background:transparent!important;backdrop-filter:none!important}
+#hdr.tucked nav{opacity:0;transform:translateY(-10px);pointer-events:none}
+/* soft blur at the top and bottom edges of the screen */
+.edge{position:fixed;left:0;right:0;z-index:45;pointer-events:none;-webkit-backdrop-filter:blur(7px);backdrop-filter:blur(7px)}
+.edge-top{top:0;height:84px;-webkit-mask-image:linear-gradient(#000 30%,transparent);mask-image:linear-gradient(#000 30%,transparent)}
+.edge-bot{bottom:0;height:64px;-webkit-mask-image:linear-gradient(transparent,#000 70%);mask-image:linear-gradient(transparent,#000 70%)}
+.lite .edge{-webkit-backdrop-filter:none;backdrop-filter:none}
+.lite .edge-top{background:linear-gradient(rgba(0,0,0,.7),transparent)}
+.lite .edge-bot{background:linear-gradient(transparent,rgba(0,0,0,.7))}
 
 /* ---------- SHOP ---------- */
 :root{--red:#ff3b1f}
@@ -210,11 +228,13 @@ canvas.ht-ring{-webkit-mask-image:radial-gradient(circle at 50% 50%,transparent 
 </head>
 <body class="min-h-screen flex flex-col selection:bg-white selection:text-black">
 
-<header class="w-full px-6 py-4 flex flex-col md:flex-row items-center justify-between gap-4 z-50 bg-black/90 backdrop-blur-md sticky top-0">
+<div class="edge edge-top" aria-hidden="true"></div><div class="edge edge-bot" aria-hidden="true"></div>
+<header id="hdr" class="w-full px-6 py-4 flex flex-col md:flex-row items-center justify-between gap-4 z-50 bg-black/90 backdrop-blur-md sticky top-0">
   <a href="#home" class="brand-logo" aria-label="INXORB home"><img src="inx_logo.svg" alt="INXORB" width="44" height="44"></a>
   <nav id="nav" class="flex flex-wrap justify-center gap-x-7 gap-y-2 text-sm font-medium tracking-wide"></nav>
 </header>
 
+<canvas id="burst" aria-hidden="true"></canvas>
 <main id="app" class="flex-grow"></main>
 
 <footer class="w-full px-6 py-8 border-t border-neutral-900 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
@@ -230,6 +250,19 @@ canvas.ht-ring{-webkit-mask-image:radial-gradient(circle at 50% 50%,transparent 
 <script src="data/shop.js"></script>
 <script>
 {
+/* LITE: older or low-memory devices get fewer dots, a lower frame rate and no glass blur */
+const LITE = (navigator.deviceMemory || 8) <= 4 || (navigator.hardwareConcurrency || 8) <= 4;
+if (LITE) document.documentElement.classList.add('lite');
+{ let lastY = scrollY, ticking = false;
+  addEventListener('scroll', () => {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(() => {
+      const y = scrollY, h = document.getElementById('hdr');
+      if (h) { if (y > 80 && y > lastY + 4) h.classList.add('tucked'); else if (y < lastY - 4 || y <= 80) h.classList.remove('tucked'); }
+      lastY = y; ticking = false;
+    });
+  }, { passive: true });
+}
 /* ================================================================
    1. MENU
    ================================================================ */
@@ -252,15 +285,15 @@ const WORKS = window.WORKS || [], LOG = window.LOG || [], SHOP = window.SHOP || 
 const grain = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E\")";
 const wire = "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath d='M0 8h16M8 0v16' stroke='%23fff' stroke-opacity='.14'/%3E%3C/svg%3E\")";
 const ART = {
-  decay:  { size:'180px 180px, cover', fill:`${grain}, radial-gradient(120% 160% at 78% 120%, #d9d9d9 0%, #6b6b6b 22%, #1a1a1a 48%, #050505 70%)`, fg:'#fff' },
-  cosmos: { size:'180px 180px, cover', fill:`${grain}, radial-gradient(60% 120% at 25% 50%, #f2f2f2 0%, #9a9a9a 14%, #262626 36%, #050505 70%)`, fg:'#fff' },
+  decay:  { fill:`radial-gradient(120% 160% at 78% 120%, #d9d9d9 0%, #6b6b6b 22%, #1a1a1a 48%, #050505 70%)`, fg:'#fff' },
+  cosmos: { fill:`radial-gradient(60% 120% at 25% 50%, #f2f2f2 0%, #9a9a9a 14%, #262626 36%, #050505 70%)`, fg:'#fff' },
   wire:   { size:'18px 18px, cover', fill:`${wire}, linear-gradient(180deg,#1a1a1a,#050505)`, fg:'#fff' },
-  grain:  { size:'180px 180px, cover', fill:`${grain}, linear-gradient(90deg,#2a2a2a,#8c8c8c 60%,#d9d9d9)`, fg:'#fff' },
+  grain:  { fill:`linear-gradient(90deg,#2a2a2a,#8c8c8c 60%,#d9d9d9)`, fg:'#fff' },
   white:  { fill:'#fff', fg:'#0a0a0a' },
   black:  { fill:'#0a0a0a', fg:'#fff' },
   red:    { fill:'#ff2a1a', fg:'#fff' },
-  ember:  { size:'180px 180px, cover', fill:`${grain}, radial-gradient(90% 110% at 70% 110%, #ff3b1f 0%, #7a1408 30%, #160504 60%, #050505 80%)`, fg:'#fff' },
-  ash:    { size:'180px 180px, cover', fill:`${grain}, radial-gradient(80% 100% at 30% 20%, #4a4a4a 0%, #1a1a1a 45%, #050505 80%)`, fg:'#fff' },
+  ember:  { fill:`radial-gradient(90% 110% at 70% 110%, #ff3b1f 0%, #7a1408 30%, #160504 60%, #050505 80%)`, fg:'#fff' },
+  ash:    { fill:`radial-gradient(80% 100% at 30% 20%, #4a4a4a 0%, #1a1a1a 45%, #050505 80%)`, fg:'#fff' },
   night:  { size:'18px 18px, cover', fill:`${wire}, radial-gradient(70% 90% at 50% 0%, #2b2b2b, #050505 75%)`, fg:'#fff' },
 };
 const art = l => ART[l] || { fill:`${l} center/cover`, fg:'#fff' };
@@ -308,7 +341,7 @@ function viewHome() {
       <div class="full-shade" style="background:linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,0) 45%)"></div>
       <div class="full-in">
         <p class="mono full-kick">OUT OF ORB</p>
-        <h1 style="font-size:min(15vw,220px)">INXORB</h1>
+        <h1 style="font-size:min(15vw,220px)">Inxorb</h1>
         <p class="full-line">An independent universe unfolding through sound, motion, and hardware.</p>
       </div>
       <button class="full-down" type="button" data-down aria-label="Scroll down"><span class="mono">scroll</span><i></i></button>
@@ -365,55 +398,127 @@ function viewWork(w) {
   paintCovers();
 }
 
-/* ---------- halftone noise layer: printed dots + a fine dither grain ---------- */
-function halftone(cv) {
-  const box = cv.parentElement, dpr = Math.min(devicePixelRatio || 1, 2);
-  const W = box.clientWidth, H = box.clientHeight; if (!W || !H) return;
-  cv.width = W * dpr; cv.height = H * dpr;
-  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
-  let a = (+cv.dataset.seed || 7) * 9301 + 49297;
-  const rnd = () => (a = (a * 16807) % 2147483647) / 2147483647;
-  const P = Array.from({ length: 256 }, rnd);                       /* value noise */
-  const hsh = (x, y) => P[(x * 73 + y * 151 + 7) & 255];
-  const sm = t => t * t * (3 - 2 * t);
-  const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = sm(x - xi), yf = sm(y - yi);
-    const a1 = hsh(xi, yi), b1 = hsh(xi + 1, yi), c1 = hsh(xi, yi + 1), d1 = hsh(xi + 1, yi + 1);
-    return a1 + (b1 - a1) * xf + (c1 - a1) * yf + (a1 - b1 - c1 + d1) * xf * yf; };
-  const fbm = (x, y) => .55 * vn(x, y) + .3 * vn(x * 2.1, y * 2.1) + .15 * vn(x * 4.3, y * 4.3);
-  const hot = cv.hasAttribute('data-hot'), col = hot ? '255,59,31' : '255,255,255';
-  const cell = W < 600 ? 6 : 8, s = Math.SQRT1_2, R = Math.hypot(W, H);
-  /* 1. halftone: a 45° dot screen, dot size follows the noise */
-  for (let u = -R; u < R; u += cell) for (let v = -R; v < R; v += cell) {
-    const x = (u - v) * s + W / 2, y = (u + v) * s;
-    if (x < -cell || x > W + cell || y < -cell || y > H + cell) continue;
-    let n = fbm(x / 260, y / 260);
-    n = Math.max(0, (n - .3) * 1.8) * (1 - y / H * .5);            /* stronger at the top, fades toward the title */
-    const r = cell * .5 * Math.min(1, n);
-    if (r < .35) continue;
-    g.fillStyle = `rgba(${col},${(.22 + n * .3).toFixed(3)})`;
-    g.beginPath(); g.arc(x, y, r, 0, 6.2832); g.fill();
-  }
-  /* 2. blue-noise-style grain: one jittered speck per small cell, so it never clumps */
-  const gc = 5;
-  for (let y = 0; y < H; y += gc) for (let x = 0; x < W; x += gc) {
-    if (rnd() > .42) continue;
-    g.fillStyle = `rgba(255,255,255,${(.03 + rnd() * .07).toFixed(3)})`;
-    g.fillRect(x + rnd() * gc, y + rnd() * gc, 1, 1);
+/* ---------- living layer: forms drawn from dots (displaced dot-grid terrain, stippled images, stray glyphs) ---------- */
+const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const noiseLayers = new Set();
+let noiseIO = null, noiseLoop = 0, noiseLast = 0;
+const GLYPHS = 'XO01/\\*%#@<>+=:;~INXORB';
+function vnoise(seed) {                                 /* small smooth 3D value noise */
+  const P = Array.from({ length: 512 }, (_, i) => { let a = (i * 2654435761 + seed * 97) >>> 0; a ^= a >>> 13; a = (a * 1274126177) >>> 0; return (a & 1023) / 1023; });
+  const h = (x, y, z) => P[((x * 73856093) ^ (y * 19349663) ^ (z * 83492791)) & 511];
+  const s = t => t * t * (3 - 2 * t), l = (a, b, t) => a + (b - a) * t;
+  return (x, y, z) => { const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), u = s(x - X), v = s(y - Y), w = s(z - Z);
+    return l(l(l(h(X, Y, Z), h(X + 1, Y, Z), u), l(h(X, Y + 1, Z), h(X + 1, Y + 1, Z), u), v),
+             l(l(h(X, Y, Z + 1), h(X + 1, Y, Z + 1), u), l(h(X, Y + 1, Z + 1), h(X + 1, Y + 1, Z + 1), u), v), w); };
+}
+function makeLife(cv) {
+  const W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.width = Math.max(1, W * dpr); cv.height = Math.max(1, H * dpr);
+  cv._W = W; cv._H = H; cv._dpr = dpr; cv._hot = cv.hasAttribute('data-hot');
+  const seed = +cv.dataset.seed || 7; cv._n = vnoise(seed);
+  cv._gap = (W < 700 ? 7 : 8) + (LITE ? 3 : 0);
+  cv._glyphs = Array.from({ length: W < 700 ? 8 : 16 }, (_, i) => ({ x: ((i * 0.618 + seed * .13) % 1) * W, y: ((i * 0.382 + seed * .29) % 1) * H * .8 + H * .05, c: GLYPHS[i % GLYPHS.length], t: 0 }));
+  cv._pts = null;
+  const img = cv.dataset.img;
+  if (img) {                                            /* a real picture: turn it into stipple */
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => {
+      const o = document.createElement('canvas'), ow = 220, oh = Math.round(220 * H / W); o.width = ow; o.height = oh;
+      const og = o.getContext('2d'), sc = Math.max(ow / im.width, oh / im.height);
+      og.drawImage(im, (ow - im.width * sc) / 2, (oh - im.height * sc) / 2, im.width * sc, im.height * sc);
+      let d; try { d = og.getImageData(0, 0, ow, oh).data; } catch (e) { return; }   /* image from another site: keep the plain picture */
+      cv.closest('.full') && cv.closest('.full').classList.add('stip');
+      const N = (W < 700 ? 6000 : 11000) * (LITE ? .5 : 1), pts = []; let tries = 0;
+      while (pts.length < N && tries++ < N * 30) {
+        const x = Math.random() * ow, y = Math.random() * oh, i = ((y | 0) * ow + (x | 0)) * 4;
+        const b = (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255;
+        if (Math.random() < b * b) pts.push([x / ow * W, y / oh * H, Math.random() * 6.28]);
+      }
+      cv._pts = pts;
+    };
+    im.src = img;
   }
 }
-let htRO = null;
-function paintHalftones() {
-  const all = [...app.querySelectorAll('canvas.ht')];
-  if (htRO) htRO.disconnect();
-  htRO = new ResizeObserver(es => es.forEach(e => { const c = e.target.querySelector(':scope > canvas.ht'); if (c) halftone(c); }));
-  all.forEach(c => htRO.observe(c.parentElement));
+function drawLife(cv, t) {
+  if (!cv._W) return;
+  const g = cv.getContext('2d'), W = cv._W, H = cv._H, n = cv._n, col = cv._hot ? '255,59,31' : '255,255,255';
+  g.setTransform(cv._dpr, 0, 0, cv._dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const tt = STILL ? 0 : t;
+  if (cv._pts) {                                        /* stippled picture: each dot trembles around its place */
+    g.fillStyle = `rgba(${col},.85)`;
+    for (const p of cv._pts) { const j = Math.sin(tt * .002 + p[2]) * .7; g.fillRect(p[0] + j, p[1] - j * .6, 1.3, 1.3); }
+  } else {                                              /* dot-grid terrain, slowly flowing like the first reference */
+    const gap = cv._gap, z = tt * .00005;
+    for (let y = -40; y < H + 40; y += gap) for (let x = 0; x < W; x += gap) {
+      const h = n(x * .0042, y * .0062, z) * .7 + n(x * .011, y * .014, z * 1.7 + 3) * .3;
+      const ridge = Math.min(1, Math.max(0, (h - .4) / .24));
+      const a = .14 + ridge * ridge * .86;
+      const dy = (h - .5) * -90, jx = STILL ? 0 : (Math.random() - .5) * ridge * 1.6;
+      const s = 1.1 + ridge * 1.5;
+      g.fillStyle = `rgba(${col},${a.toFixed(3)})`;
+      g.fillRect(x + jx, y + dy, s, s);
+    }
+  }
+  /* stray glyphs, like a signal being decoded */
+  g.font = '500 12px "JetBrains Mono", monospace';
+  for (const q of cv._glyphs) {
+    if (!STILL && Math.random() < .03) q.c = GLYPHS[(Math.random() * GLYPHS.length) | 0];
+    g.fillStyle = cv._hot ? 'rgba(255,59,31,.75)' : 'rgba(255,255,255,.42)';
+    g.fillText(q.c, q.x, q.y);
+  }
+}
+function tickNoise(t) {
+  noiseLoop = requestAnimationFrame(tickNoise);
+  if (document.hidden || t - noiseLast < (LITE ? 66 : 40)) return;    /* 25 fps, 15 on lite devices */
+  noiseLast = t;
+  noiseLayers.forEach(cv => { if (cv.isConnected && cv.dataset.on === '1') drawLife(cv, t); });
+}
+function paintHalftones() {                             /* (name kept: every view already calls it) */
+  noiseLayers.clear();
+  if (noiseIO) noiseIO.disconnect();
+  noiseIO = new IntersectionObserver(es => es.forEach(e => { e.target.dataset.on = e.isIntersecting ? '1' : '0'; }));
+  app.querySelectorAll('canvas.ht').forEach(cv => { noiseLayers.add(cv); noiseIO.observe(cv); makeLife(cv); drawLife(cv, performance.now()); });
+  if (!STILL && !noiseLoop && noiseLayers.size) noiseLoop = requestAnimationFrame(tickNoise);
+}
+addEventListener('resize', () => noiseLayers.forEach(cv => { makeLife(cv); drawLife(cv, performance.now()); }));
+/* tiny blue-noise tile, still used by the section-switch shimmer */
+function blueTile(hot) {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const g = c.getContext('2d'), img = g.createImageData(128, 128), d = img.data;
+  for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) {
+    const v = (52.9829189 * ((.06711056 * x + .00583715 * y) % 1)) % 1, i = (y * 128 + x) * 4;
+    d[i] = 255; d[i + 1] = hot ? 90 : 255; d[i + 2] = hot ? 70 : 255; d[i + 3] = v > .86 ? (v - .86) * 260 : 0;
+  }
+  g.putImageData(img, 0, 0); return c;
+}
+
+/* section switch: a soft blue-noise shimmer sweeps over the screen and dissolves */
+let burstT = 0, burstTile = null;
+function channelBurst() {
+  if (STILL) return;
+  const cv = $('burst'); if (!cv) return;
+  const dpr = Math.min(devicePixelRatio || 1, 2);
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr;
+  const g = cv.getContext('2d'); burstTile = burstTile || g.createPattern(blueTile(false), 'repeat');
+  const start = performance.now(), dur = 520;
+  cancelAnimationFrame(burstT);
+  const step = now => {
+    const k = (now - start) / dur; if (k >= 1) { cv.style.opacity = 0; return; }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight);
+    g.save(); g.translate((now * .3) % 128, (now * .17) % 128); g.fillStyle = burstTile;
+    for (let n = 0; n < 3; n++) g.fillRect(-128, -128, innerWidth + 256, innerHeight + 256);   /* stacked = denser */
+    g.restore();
+    cv.style.opacity = Math.sin(Math.PI * Math.min(1, k * 1.4)) ** 2;
+    burstT = requestAnimationFrame(step);
+  };
+  burstT = requestAnimationFrame(step);
 }
 
 /* ---------- full-screen hero, used by every section and every work ---------- */
 function hero(o) {
   document.body.classList.add('immersive');
   return `<section class="full${o.short ? ' short' : ''}${o.hideTitle ? ' bare' : ''}">
-      <div class="full-bg" data-look="${esc(o.look || 'ash')}"></div><canvas class="ht" data-seed="${String(o.title).length * 7 + 3}"${o.hot ? ' data-hot' : ''} aria-hidden="true"></canvas><div class="full-shade"></div>
+      <div class="full-bg" data-look="${esc(o.look || 'ash')}"></div><canvas class="ht" data-seed="${String(o.title).length * 7 + 3}"${o.hot ? ' data-hot' : ''}${/^url\(/.test(o.look || '') ? ` data-img="${esc(o.look.slice(4, -1).replace(/['"]/g, ''))}"` : ''} aria-hidden="true"></canvas><div class="full-shade"></div>
       <div class="full-in">
         ${o.kick ? `<p class="mono full-kick">${esc(o.kick)}</p>` : ''}
         ${o.hideTitle ? `<h1 class="vh">${esc(o.title)}</h1>` : `<h1 style="font-size:min(15vw, ${(150 / Math.max(String(o.title).length, 1)).toFixed(1)}vw, 220px)">${esc(o.title)}</h1>`}
@@ -651,9 +756,12 @@ function startStages() {
 }
 
 /* ---------- router: #home #sound #log #write #shop #dedcyte #the-fish #buy-object-01 ---------- */
-let shown = '';
+let shown = '', firstRoute = true;
 function route() {
   const id = (location.hash || '#home').slice(1) || 'home';
+  const sameLog = (shown === 'log' && (entry(id) || id === 'log'));
+  if (!firstRoute && !sameLog && id !== shown) channelBurst();
+  firstRoute = false;
   const c = CATEGORIES.find(c => c.id === id), w = work(id), l = entry(id), p = product(id);
   if (l) {
     if (shown !== 'log') { stopOrb(); cancelAnimationFrame(spin); document.body.classList.remove('immersive'); nav('log'); viewLog(); shown = 'log'; window.scrollTo(0, 0); }
@@ -690,30 +798,34 @@ function startOrb() {
     return lerp(lerp(lerp(h3(X, Y, Z), h3(X + 1, Y, Z), u), lerp(h3(X, Y + 1, Z), h3(X + 1, Y + 1, Z), u), v),
                 lerp(lerp(h3(X, Y, Z + 1), h3(X + 1, Y, Z + 1), u), lerp(h3(X, Y + 1, Z + 1), h3(X + 1, Y + 1, Z + 1), u), v), w); };
   const surf = (x, y, z) => .6 * n3(x * 2.2 + 9, y * 2.2, z * 2.2) + .4 * n3(x * 5 + 3, y * 5, z * 5);
+  let pts = null;
   const draw = t => {
     if (!W) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     const wide = W > 900, R = Math.min(W, H) * (wide ? .36 : .34), cx = wide ? W * .64 : W / 2, cy = H * (wide ? .46 : .4), cell = Math.max(5, R / 34), s2 = Math.SQRT1_2;
     const rot = t * .00006, cr = Math.cos(rot), sr = Math.sin(rot);
     const L = [-.55, -.45, .7], ll = Math.hypot(...L); L[0] /= ll; L[1] /= ll; L[2] /= ll;
-    const ring = (a0, a1) => { g.globalAlpha = .28; g.strokeStyle = '#fff'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(cx, cy, R * 1.5, R * .34, -.28, a0, a1); g.stroke(); g.globalAlpha = 1; };
+    const ring = (a0, a1) => { g.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 260; i++) { const a = a0 + (a1 - a0) * i / 260, j = Math.sin(i * 12.9898) * .5; const x = cx + Math.cos(a) * R * 1.5, y = cy + Math.sin(a) * R * .34; const rx = x - cx, ry = y - cy; g.fillRect(cx + rx * Math.cos(-.28) - ry * Math.sin(-.28) + j, cy + rx * Math.sin(-.28) + ry * Math.cos(-.28) + j, 1.2, 1.2); } };
     ring(Math.PI, Math.PI * 2);                                           /* back half of the ring, behind the planet */
-    g.fillStyle = '#fff';
-    for (let u = -R * 1.5; u < R * 1.5; u += cell) for (let v = -R * 1.5; v < R * 1.5; v += cell) {
-      const px = (u - v) * s2, py = (u + v) * s2, d2 = (px * px + py * py) / (R * R);
-      if (d2 > 1) continue;
-      const nx = px / R, ny = py / R, nz = Math.sqrt(1 - d2);
-      const light = Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
-      const wx = nx * cr + nz * sr, wz = -nx * sr + nz * cr;              /* spin around the vertical axis */
-      const land = surf(wx, ny, wz) > .5;
-      const k = Math.min(1, Math.pow(light, 1.3) * (land ? 1 : .42) + Math.pow(1 - nz, 4) * .35);
-      const r = cell * .56 * k;                                           /* lit side = big dots, night side = tiny dots */
-      if (r < .3) continue;
-      g.beginPath(); g.arc(cx + px, cy + py, r, 0, 6.2832); g.fill();
+    if (!pts || pts.R !== R) {                                            /* random points on a sphere = stipple */
+      pts = []; pts.R = R; const N = Math.round(Math.min(LITE ? 11000 : 26000, R * R * (LITE ? .14 : .3)));
+      for (let i = 0; i < N; i++) { const u = Math.random() * 2 - 1, th = Math.random() * 6.2832, q = Math.sqrt(1 - u * u); pts.push([q * Math.cos(th), u, q * Math.sin(th), Math.random()]); }
+    }
+    for (const p of pts) {
+      const wx = p[0] * cr - p[2] * sr, wz = p[0] * sr + p[2] * cr, ny = p[1];  /* spin around the vertical axis */
+      if (wz < 0) continue;                                                  /* back side hidden */
+      const light = Math.max(0, wx * L[0] + ny * L[1] + wz * L[2]);
+      const land = surf(p[0], ny, p[2]) > .5 ? 1 : .35;
+      const k = Math.min(1, Math.pow(light, 1.2) * land + Math.pow(1 - wz, 5) * .4);
+      if (p[3] > k * 1.7) continue;                                          /* brighter areas keep more dots */
+      const jx = still ? 0 : (Math.random() - .5) * .8;
+      g.fillStyle = `rgba(255,255,255,${(.4 + k * .6).toFixed(2)})`;
+      g.fillRect(cx + wx * R + jx, cy + ny * R, 1.5, 1.5);
     }
     ring(0, Math.PI);                                                     /* front half, over the planet */
   };
-  const loop = t => { draw(t); frame = still ? 0 : requestAnimationFrame(loop); };
+  let lastDraw = -1e9;
+  const loop = t => { if (t - lastDraw > (LITE ? 50 : 33)) { draw(t); lastDraw = t; } frame = still ? 0 : requestAnimationFrame(loop); };   /* 30 fps is plenty for a slow spin */
   frame = requestAnimationFrame(loop);
 }
 function stopOrb() {
