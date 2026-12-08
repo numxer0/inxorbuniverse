@@ -14,9 +14,5 @@ window.WORKS = [
   { id:'13800000000', title:'13,800,000,000', tags:['sound'], status:'Mastered', year:'2026', look:'cosmos', featured:true,
     line:'Atmospheric score and sound design.',
     about:'The first INXORB release: 13.8 billion years, the age of everything, in one piece of music. Mastered, with original artwork.',
-    action:{ label:'Release pending', href:'' } },
-  { id:'object-01', title:'OBJECT_01', tags:['shop'], status:'Coming soon', year:'2026', look:'red', featured:true,
-    line:'Limited-run hardware object and decals.',
-    about:'The first physical INXORB artifact. CAD files will follow.',
-    action:{ label:'View in shop', href:'#buy-object-01' } },
+    action:{ label:'Release pending', href:'' } }
 ];

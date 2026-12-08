@@ -197,6 +197,13 @@ canvas.ht{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .hint3d{position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font:11px 'JetBrains Mono',monospace;color:#6b6b6b;white-space:nowrap}
 
 /* product page */
+.pleft{position:sticky;top:110px;align-self:start}
+.pleft .pframe{position:relative!important;top:0!important}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:10px;margin-top:12px}
+.gallery button{padding:0;border:1px solid #262626;border-radius:12px;overflow:hidden;aspect-ratio:1;background:#0d0d0d;cursor:pointer;opacity:.6;transition:opacity .2s,border-color .2s}
+.gallery button[aria-pressed=true],.gallery button:hover{opacity:1;border-color:#fff}
+.gallery img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:700px){.pleft{position:static}}
 .product{max-width:1180px;margin:0 auto;padding:clamp(24px,4vw,48px) max(4vw,16px) 120px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:start}
 .product .pframe{aspect-ratio:1;position:sticky;top:110px;opacity:0;animation:rise .8s cubic-bezier(.2,.8,.2,1) forwards}
 .pinfo{opacity:0;animation:rise .8s .1s cubic-bezier(.2,.8,.2,1) forwards}
@@ -669,6 +676,10 @@ function previewHTML(p, scale, opt) {
       <g class="vent">${[0, 1, 2, 3, 4, 5].map(i => `<rect x="${150 + i * 9}" y="22" width="3" height="34" rx="1.5"/>`).join('')}</g>
       <g transform="translate(18 104) scale(.3)" class="mark">${FISH.replace(/<\/?svg[^>]*>/g, '')}</g>
       <circle cx="198" cy="128" r="3" fill="#ff3b1f"/></svg></div>`;
+  if (p.preview === 'pen') return `<div class="flat"><svg viewBox="0 0 260 40" style="width:${Math.round(78 * scale)}%;transform:rotate(-35deg)">
+      <path d="M8 20 L44 13 L44 27 Z" fill="#6b6b6b"/><rect x="44" y="12" width="176" height="16" rx="2" fill="#151515" stroke="#3a3a3a"/>
+      <g fill="#3a3a3a">${Array.from({ length: 18 }, (_, i) => `<circle cx="${70 + (i % 9) * 5}" cy="${i < 9 ? 17 : 23}" r="1"/>`).join('')}</g>
+      <path d="M220 12 Q236 12 238 20 Q236 28 220 28 Z" fill="#ff3b1f"/></svg></div>`;
   if (p.preview === 'decals') return `<div class="flat"><div style="width:${Math.round(34 * scale)}%">${sticker('#0a0a0a', '#fff', '#fff', 'square')}</div></div>`;
   return `<img src="${esc(p.preview)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`;
 }
@@ -690,7 +701,10 @@ function viewProduct(p) {
   let opt = p.options[0] || '';
   const others = SHOP.filter(o => o !== p);
   app.innerHTML = `<section class="product">
-    <div class="pframe" id="pf">${previewHTML(p, 1.5, opt)}</div>
+    <div class="pleft">
+      <div class="pframe" id="pf">${previewHTML(p, 1.5, opt)}</div>
+      ${(p.images || []).length ? `<div class="gallery">${[p.preview, ...p.images].filter(x => /\./.test(x)).map((src, i) => `<button type="button" data-pic="${esc(src)}" aria-label="Picture ${i + 1}"${i === 0 ? ' aria-pressed="true"' : ''}><img src="${esc(src)}" alt=""></button>`).join('')}</div>` : ''}
+    </div>
     <div class="pinfo">
       <a class="back" href="#shop">← Shop</a>
       <div class="kind">${esc(p.kind)} · ${esc(p.status)}</div>
@@ -714,6 +728,10 @@ function viewProduct(p) {
     opts.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b));
     const box = $('pf').querySelector('.flatbox'); if (box) box.classList.toggle('white', opt === 'White');
   });
+  app.querySelectorAll('[data-pic]').forEach(b => b.addEventListener('click', () => {
+    $('pf').innerHTML = `<img src="${esc(b.dataset.pic)}" alt="" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">`;
+    app.querySelectorAll('[data-pic]').forEach(x => x.setAttribute('aria-pressed', x === b));
+  }));
   const buy = $('buy');
   if (buy) buy.addEventListener('click', () => { $('note').textContent = 'Not on sale yet. New drops are announced in the Log first.'; });
   startStages();
