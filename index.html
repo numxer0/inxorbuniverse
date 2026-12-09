@@ -127,6 +127,31 @@ canvas.ht{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .lite .edge-top{background:linear-gradient(rgba(0,0,0,.7),transparent)}
 .lite .edge-bot{background:linear-gradient(transparent,rgba(0,0,0,.7))}
 
+
+/* LOG lives at the bottom now, for the curious */
+.flog{display:flex;align-items:center;gap:14px;width:100%;padding:18px 20px;border:1px solid #262626;border-radius:14px;color:#bdbdbd;text-decoration:none;transition:border-color .2s,color .2s}
+.flog .mono{font-size:12px;letter-spacing:.12em;color:#fff}
+.flog span:nth-child(2){flex:1;font-size:14px}
+.flog i{font-style:normal;transition:transform .2s}
+.flog:hover,.flog.on{border-color:#fff;color:#fff}.flog:hover i{transform:translateX(4px)}
+@media(min-width:768px){.flog{width:auto;min-width:360px}}
+/* work pages: extra sections */
+.wsec{margin-top:56px;max-width:46rem}
+.wsec h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8a8a8a;margin:0 0 14px}
+.wsec p{font-size:18px;line-height:1.65;color:#d4d4d4;font-weight:300;margin:0 0 14px}
+/* home: signals orbiting the planet */
+.signals{position:absolute;inset:0;z-index:2;pointer-events:none}
+.sig{position:absolute;display:flex;align-items:center;gap:10px;transform:translate(-6px,-50%);color:#fff;text-decoration:none;pointer-events:auto;padding:8px;margin:-8px;opacity:0;animation:sigin 1.2s ease forwards}
+.sig.left{flex-direction:row-reverse;transform:translate(calc(-100% + 6px),-50%)}
+.sig i{position:relative;width:7px;height:7px;border-radius:50%;background:#fff;flex:none}
+.sig i::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1px solid rgba(255,255,255,.5);animation:ping2 2.8s ease-out infinite}
+.sig span{font-size:11px;letter-spacing:.18em;opacity:.55;transition:opacity .25s,letter-spacing .25s}
+.sig:hover span,.sig:focus-visible span{opacity:1;letter-spacing:.24em}
+.sig.hot i{background:#ff3b1f}.sig.hot i::after{border-color:rgba(255,59,31,.6)}.sig.hot span{color:#ff6a50}
+@keyframes sigin{to{opacity:1}}
+@keyframes ping2{0%{transform:scale(.4);opacity:1}80%,100%{transform:scale(1.6);opacity:0}}
+.home-full .full-in{pointer-events:none}
+
 /* ---------- SHOP ---------- */
 :root{--red:#ff3b1f}
 .shop{max-width:1180px;margin:0 auto;padding:clamp(36px,6vw,72px) max(4vw,16px) 120px}
@@ -245,6 +270,7 @@ canvas.ht{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 <main id="app" class="flex-grow"></main>
 
 <footer class="w-full px-6 py-8 border-t border-neutral-900 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+  <a href="#log" id="flog" class="flog"><span class="mono">LOG</span><span>The process, for the curious</span><i aria-hidden="true">&rarr;</i></a>
   <div><span class="text-lg font-medium tracking-tight">Inxorb</span>
     <div id="fnav" class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs mono text-neutral-400"></div></div>
   <div class="flex gap-6 text-xs text-neutral-400 mono"><a href="#" class="hover:text-white">Contact</a><a href="#" class="hover:text-white">Press</a><a href="#" class="hover:text-white">Privacy</a></div>
@@ -277,7 +303,7 @@ const CATEGORIES = [
   { id:'sound',   look:'cosmos', kick:'Section 01', name:'SOUND',   line:'Music, scores and soundscapes.' },
   { id:'dedcyte', look:'decay', kick:'Section 02', name:'DEDCYTE', line:'The game.' },
   { id:'lab',     look:'ash', kick:'Section 03', name:'LAB', line:'Experiments, tests and work in progress.' },
-  { id:'log',     look:'night', kick:'Section 04', name:'LOG',     line:'Everything made along the way: prints, rigs, tests and mistakes.' },
+  { id:'log',     look:'night', kick:'For the curious', menu:false, name:'LOG',     line:'Everything made along the way: prints, rigs, tests and mistakes.' },
   { id:'shop',    look:'ember', kick:'', name:'SHOP',    line:'Things you can take home.' },
 ];
 
@@ -334,40 +360,29 @@ function paintCovers() {
 }
 
 function nav(current) {
-  $('nav').innerHTML = CATEGORIES.map(c => `<a href="#${c.id}" class="nav-a${c.id === 'shop' ? ' nav-shop' : ''} text-neutral-400 hover:text-white transition" ${c.id === current ? 'aria-current="page"' : ''}>${esc(c.name)}</a>`).join('');
-  $('fnav').innerHTML = CATEGORIES.map(c => `<a href="#${c.id}" class="hover:text-white">${esc(c.name)} &rarr;</a>`).join('');
+  $('nav').innerHTML = CATEGORIES.filter(c => c.menu !== false).map(c => `<a href="#${c.id}" class="nav-a${c.id === 'shop' ? ' nav-shop' : ''} text-neutral-400 hover:text-white transition" ${c.id === current ? 'aria-current="page"' : ''}>${esc(c.name)}</a>`).join('');
+  $('fnav').innerHTML = CATEGORIES.filter(c => c.menu !== false).map(c => `<a href="#${c.id}" class="hover:text-white">${esc(c.name)} &rarr;</a>`).join('');
+  $('flog').classList.toggle('on', current === 'log');
 }
 
+const SIGNALS = [                                         /* points of interest around the planet (angle in degrees, distance in planet radii) */
+  { id:'sound',   a:-48,  d:1.32 },
+  { id:'dedcyte', a:196,  d:1.38 },
+  { id:'lab',     a:105,  d:1.3 },
+  { id:'shop',    a:28,   d:1.34 },
+];
 function viewHome() {
-  const latest = LOG.slice(0, 3);
   document.body.classList.add('immersive');
   app.innerHTML = `
     <section class="full home-full">
       <canvas class="ht ht-ring" data-seed="11" aria-hidden="true"></canvas>
       <div id="orb" aria-hidden="true"><canvas id="orb-cv"></canvas></div>
       <div class="full-shade" style="background:linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,0) 45%)"></div>
+      <nav class="signals" aria-label="Explore">${SIGNALS.map((g, i) => { const c = CATEGORIES.find(c => c.id === g.id); return c ? `<a class="sig${g.id === 'shop' ? ' hot' : ''}" href="#${g.id}" data-sig="${i}" style="animation-delay:${(i * .7).toFixed(1)}s"><i></i><span class="mono">${esc(c.name)}</span></a>` : ''; }).join('')}</nav>
       <div class="full-in">
         <p class="mono full-kick">OUT OF ORB</p>
         <h1 style="font-size:min(15vw,220px)">Inxorb</h1>
-        <p class="full-line">An independent universe unfolding through sound, motion, and hardware.</p>
-      </div>
-      <button class="full-down" type="button" data-down aria-label="Scroll down"><span class="mono">scroll</span><i></i></button>
-    </section><div id="more"></div>
-    ${WORKS.filter(w => w.featured).map((w, i) => `
-    <section class="border-t border-neutral-900 px-6 py-16 md:py-24">
-      <a href="#${w.id}" class="group max-w-5xl mx-auto grid md:grid-cols-2 gap-8 md:gap-12 items-center">
-        ${cover(w, `aspect-video rounded-lg border border-neutral-900 ${i % 2 ? 'md:order-2' : ''}`)}
-        <div><div class="flex flex-wrap gap-2 mb-4">${w.tags.map(t => `<span class="tag">${esc(catName(t))}</span>`).join('')}</div>
-          <h2 class="text-3xl md:text-5xl font-light tracking-tight mb-3">${esc(w.title)}</h2>
-          <p class="text-neutral-400 font-light mb-6">${esc(w.line)}</p>
-          <span class="text-sm border-b border-neutral-600 group-hover:border-white pb-1">Discover &rarr;</span></div>
-      </a>
-    </section>`).join('')}
-    <section class="border-t border-neutral-900 px-6 py-16">
-      <div class="max-w-5xl mx-auto">
-        <div class="flex justify-between items-baseline mb-6"><h2 class="text-2xl font-light">Latest from the log</h2><a href="#log" class="text-sm text-neutral-400 hover:text-white">Open the drawer &rarr;</a></div>
-        ${latest.map(l => `<a href="#${l.id}" class="flex justify-between gap-4 py-4 border-b border-neutral-900 hover:text-white text-neutral-300">
-          <span><span class="mono text-xs text-neutral-500 mr-4">${code(l)}</span>${esc(l.title)}</span><span class="mono text-xs text-neutral-500 whitespace-nowrap">${esc(l.date)}</span></a>`).join('')}
+        <p class="full-line">An independent universe unfolding through sound, motion, and hardware. Look around.</p>
       </div>
     </section>`;
   paintCovers(); startOrb();
@@ -426,7 +441,7 @@ function makeLife(cv) {
   cv._gap = (W < 700 ? 7 : 8) + (LITE ? 3 : 0);
   cv._glyphs = Array.from({ length: W < 700 ? 8 : 16 }, (_, i) => ({ x: ((i * 0.618 + seed * .13) % 1) * W, y: ((i * 0.382 + seed * .29) % 1) * H * .8 + H * .05, c: GLYPHS[i % GLYPHS.length], t: 0 }));
   cv._pts = null;
-  const img = cv.dataset.img;
+  const img = cv.dataset.img, inv = cv.hasAttribute('data-invert');
   if (img) {                                            /* a real picture: turn it into stipple */
     const im = new Image(); im.crossOrigin = 'anonymous';
     im.onload = () => {
@@ -438,7 +453,7 @@ function makeLife(cv) {
       const N = (W < 700 ? 6000 : 11000) * (LITE ? .5 : 1), pts = []; let tries = 0;
       while (pts.length < N && tries++ < N * 30) {
         const x = Math.random() * ow, y = Math.random() * oh, i = ((y | 0) * ow + (x | 0)) * 4;
-        const b = (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255;
+        let b = (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11) / 255; if (inv) b = Math.max(0, 1 - b * 1.35);   /* invert: dark object becomes the dots */
         if (Math.random() < b * b) pts.push([x / ow * W, y / oh * H, Math.random() * 6.28]);
       }
       cv._pts = pts;
@@ -525,7 +540,7 @@ function channelBurst() {
 function hero(o) {
   document.body.classList.add('immersive');
   return `<section class="full${o.short ? ' short' : ''}${o.hideTitle ? ' bare' : ''}">
-      <div class="full-bg" data-look="${esc(o.look || 'ash')}"></div><canvas class="ht" data-seed="${String(o.title).length * 7 + 3}"${o.hot ? ' data-hot' : ''}${/^url\(/.test(o.look || '') ? ` data-img="${esc(o.look.slice(4, -1).replace(/['"]/g, ''))}"` : ''} aria-hidden="true"></canvas><div class="full-shade"></div>
+      <div class="full-bg" data-look="${esc(o.look || 'ash')}"></div><canvas class="ht" data-seed="${String(o.title).length * 7 + 3}"${o.hot ? ' data-hot' : ''}${/^url\(/.test(o.look || '') ? ` data-img="${esc(o.look.slice(4, -1).replace(/['"]/g, ''))}"` : ''}${o.invert ? ' data-invert' : ''} aria-hidden="true"></canvas><div class="full-shade"></div>
       <div class="full-in">
         ${o.kick ? `<p class="mono full-kick">${esc(o.kick)}</p>` : ''}
         ${o.hideTitle ? `<h1 class="vh">${esc(o.title)}</h1>` : `<h1 style="font-size:min(15vw, ${(150 / Math.max(String(o.title).length, 1)).toFixed(1)}vw, 220px)">${esc(o.title)}</h1>`}
@@ -541,13 +556,14 @@ function viewFull(w) {
   const process = LOG.filter(l => l.part === w.id);
   const act = w.action || {};
   const btn = act.label ? (act.href ? `<a class="full-btn" href="${esc(act.href)}">${esc(act.label)}</a>` : `<span class="full-btn off">${esc(act.label)}</span>`) : '';
-  app.innerHTML = hero({ look: w.look, kick: `${w.kind || catName(w.tags[0])} · ${w.status} · ${w.year}`, title: w.title, line: w.line, btn }) + `
+  app.innerHTML = hero({ look: w.look, invert: w.invert, kick: `${w.kind || catName(w.tags[0])} · ${w.status} · ${w.year}`, title: w.title, line: w.line, btn }) + `
     <article class="px-6 py-20 max-w-5xl mx-auto">
       <p class="text-xl md:text-2xl text-neutral-300 font-light leading-relaxed max-w-3xl">${esc(w.about)}</p>
+      ${(w.sections || []).map(sec => `<section class="wsec"><h2 class="mono">${esc(sec.title)}</h2>${String(sec.text).split(/\n\s*\n/).map(p => `<p>${esc(p.trim())}</p>`).join('')}</section>`).join('')}
       <div class="flex flex-wrap gap-2 mt-8">${w.tags.map(t => `<a href="#${t}" class="tag hover:text-white">${esc(catName(t))}</a>`).join('')}</div>
       ${process.length ? `<div class="mt-16"><h2 class="text-sm text-neutral-500 mb-2">The process</h2>
         ${process.map(l => `<a href="#${l.id}" class="flex justify-between gap-4 py-4 border-b border-neutral-900 text-neutral-300 hover:text-white">
-          <span><span class="mono text-xs text-neutral-500 mr-4">${code(l)}</span>${esc(l.title)}</span><span class="mono text-xs text-neutral-500 whitespace-nowrap">${esc(l.date)}</span></a>`).join('')}</div>` : ''}
+          <span><span class="mono text-xs text-neutral-500 mr-4">${code(l)}</span>${esc(l.title)}</span><span class="mono text-xs text-neutral-500 whitespace-nowrap">${niceDate(l.date)}</span></a>`).join('')}</div>` : ''}
     </article>`;
   paintCovers();
 }
@@ -817,10 +833,21 @@ function startOrb() {
                 lerp(lerp(h3(X, Y, Z + 1), h3(X + 1, Y, Z + 1), u), lerp(h3(X, Y + 1, Z + 1), h3(X + 1, Y + 1, Z + 1), u), v), w); };
   const surf = (x, y, z) => .6 * n3(x * 2.2 + 9, y * 2.2, z * 2.2) + .4 * n3(x * 5 + 3, y * 5, z * 5);
   let pts = null;
+  let placed = '';
+  const place = (cx, cy, R) => {                                /* move the signals so they orbit the planet */
+    const key = `${cx}|${cy}|${R}`; if (key === placed) return; placed = key;
+    document.querySelectorAll('.sig').forEach(el => {
+      const g = SIGNALS[+el.dataset.sig], r = g.a * Math.PI / 180;
+      const x = Math.max(14, Math.min(W - 14, cx + Math.cos(r) * R * g.d)), y = cy + Math.sin(r) * R * g.d * .82;
+      el.style.left = x + 'px'; el.style.top = y + 'px';
+      el.classList.toggle('left', (Math.cos(r) < 0 && x > 130) || x > W - 130);   /* keep every label on screen */
+    });
+  };
   const draw = t => {
     if (!W) return;
     g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
     const wide = W > 900, R = Math.min(W, H) * (wide ? .36 : .34), cx = wide ? W * .64 : W / 2, cy = H * (wide ? .46 : .4), cell = Math.max(5, R / 34), s2 = Math.SQRT1_2;
+    place(cx, cy, R);
     const rot = t * .00006, cr = Math.cos(rot), sr = Math.sin(rot);
     const L = [-.55, -.45, .7], ll = Math.hypot(...L); L[0] /= ll; L[1] /= ll; L[2] /= ll;
     const ring = (a0, a1) => { g.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 260; i++) { const a = a0 + (a1 - a0) * i / 260, j = Math.sin(i * 12.9898) * .5; const x = cx + Math.cos(a) * R * 1.5, y = cy + Math.sin(a) * R * .34; const rx = x - cx, ry = y - cy; g.fillRect(cx + rx * Math.cos(-.28) - ry * Math.sin(-.28) + j, cy + rx * Math.sin(-.28) + ry * Math.cos(-.28) + j, 1.2, 1.2); } };
