@@ -13,7 +13,10 @@ body{font-family:Inter,sans-serif;background:#000;color:#fff;overflow-x:clip}
 .mono{font-family:'JetBrains Mono',monospace}
 .brand-logo{display:block;width:44px;height:44px;border-radius:50%;transition:transform .3s,opacity .2s}
 .brand-logo img{display:block;width:100%;height:100%}
-.brand-logo:hover{transform:rotate(-8deg);opacity:.9}
+@media (hover:hover){.brand-logo:hover{transform:scale(1.08)}}
+.brand-logo{transition:transform .3s,box-shadow .3s}
+.light .brand-logo,.onlight .brand-logo{box-shadow:0 0 0 1px rgba(10,10,10,.12),0 6px 18px rgba(0,0,0,.06)}
+.brand-logo:active{transform:scale(.94)}
 ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#000}::-webkit-scrollbar-thumb{background:#222}
 .tag{font:11px 'JetBrains Mono',monospace;padding:3px 9px;border:1px solid #262626;border-radius:999px;color:#a3a3a3}
 .nav-a{position:relative;display:inline-block;padding:6px 0;line-height:1.2}
@@ -126,6 +129,8 @@ canvas.ht{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .lite .edge{-webkit-backdrop-filter:none;backdrop-filter:none}
 .lite .edge-top{background:linear-gradient(rgba(0,0,0,.7),transparent)}
 .lite .edge-bot{background:linear-gradient(transparent,rgba(0,0,0,.7))}
+.lite .light .edge-top,.lite .onlight .edge-top{background:linear-gradient(rgba(245,245,242,.8),transparent)}
+.lite .light .edge-bot,.lite .onlight .edge-bot{background:linear-gradient(transparent,rgba(245,245,242,.8))}
 
 
 /* LOG lives at the bottom now, for the curious */
@@ -151,6 +156,130 @@ canvas.ht{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 @keyframes sigin{to{opacity:1}}
 @keyframes ping2{0%{transform:scale(.4);opacity:1}80%,100%{transform:scale(1.6);opacity:0}}
 .home-full .full-in{pointer-events:none}
+
+
+*,*::before,*::after{box-sizing:border-box}
+/* header layout (kept here so it doesn't depend on Tailwind): logo left on every screen, icons right */
+#hdr{position:sticky;box-sizing:border-box;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,env(safe-area-inset-left)) 12px max(16px,env(safe-area-inset-left));top:0;width:100%;z-index:50}
+@media(min-width:768px){#hdr{padding:16px 24px}}
+.brand-logo{flex:none}
+/* ===== black & white: white "paper" pages (home, contact, press, privacy) ===== */
+body.light{background:#f5f5f2;color:#0a0a0a}
+.light #hdr{background:rgba(245,245,242,.82)!important}
+.light.immersive>header{background:linear-gradient(rgba(245,245,242,.8),transparent)!important}
+.light footer{border-color:#e2e2dd!important;color:#0a0a0a}
+.light footer .text-neutral-400,.light #fnav a,.light .flinks a{color:#6b6b66!important}
+.light .flinks a:hover,.light #fnav a:hover{color:#0a0a0a!important}
+.light .flog{border-color:#dcdcd6;color:#3d3d3a}.light .flog .mono{color:#0a0a0a}.light .flog:hover{border-color:#0a0a0a;color:#0a0a0a}
+.light .edge-top,.light .edge-bot{background:none}
+.lite .light .edge-top,.light.lite .edge-top{background:linear-gradient(rgba(245,245,242,.7),transparent)}
+.light .full-shade{background:linear-gradient(to top,rgba(245,245,242,.85),rgba(245,245,242,0) 40%)!important}
+.light .full h1{color:#0a0a0a}.light .full-line{color:#3d3d3a}
+.light .sig{color:#0a0a0a}.light .sig i{background:#0a0a0a}.light .sig i::after{border-color:rgba(10,10,10,.45)}
+.light .sig span{opacity:.6}
+.light .sig.hot i{background:#ff3b1f}.light .sig.hot span{color:#ff3b1f;opacity:.85}
+.flinks a:hover{color:#fff}
+/* handwriting scattered on the home page */
+.scraps{position:absolute;inset:0;pointer-events:none;z-index:1}
+.scrap{position:absolute;left:var(--x);top:var(--y);width:var(--w);color:#0a0a0a;transform:translate(-50%,-50%) rotate(var(--r));animation:drift 9s ease-in-out infinite;opacity:0;animation-fill-mode:both}
+.scrap svg{display:block;width:100%;height:auto}
+@keyframes drift{0%{opacity:.9;transform:translate(-50%,-50%) rotate(var(--r))}50%{opacity:.9;transform:translate(-50%,calc(-50% - 6px)) rotate(calc(var(--r) + 1.5deg))}100%{opacity:.9;transform:translate(-50%,-50%) rotate(var(--r))}}
+@media(max-width:700px){.scrap{left:var(--mx);top:var(--my);width:var(--mw)}.scrap.no-m{display:none}}
+/* square icon buttons: sharp, thin, minimal */
+.sqnav{display:flex;gap:8px;align-items:center}
+.sq{box-sizing:border-box;flex:none;position:relative;width:38px;height:38px;border-radius:0;border:1px solid rgba(245,245,242,.16);color:#f5f5f2;display:grid;place-items:center;text-decoration:none;background:transparent;transition:background .2s,color .2s}
+.sq .ink{display:grid;place-items:center;width:20px;height:20px}
+.sq .ink svg{width:20px;height:20px;display:block}
+.sq:hover,.sq[aria-current=page]{background:#f5f5f2;color:#0a0a0a;border-color:#f5f5f2}
+.sq em{position:absolute;top:calc(100% + 7px);left:50%;transform:translate(-50%,-4px);font-style:normal;font-size:10px;letter-spacing:.14em;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;color:#bdbdbd}
+.sq:hover em,.sq:focus-visible em{opacity:1;transform:translate(-50%,0)}
+.sq-shop::after{content:"";position:absolute;top:3px;right:3px;width:4px;height:4px;background:#ff3b1f}
+.light #hdr .sq,.onlight #hdr .sq{color:#0a0a0a;border-color:rgba(10,10,10,.14)}
+.sq:hover,.sq[aria-current=page]{border-color:transparent}
+.light #hdr .sq:hover,.light #hdr .sq[aria-current=page],.onlight #hdr .sq:hover,.onlight #hdr .sq[aria-current=page]{background:#0a0a0a;color:#f5f5f2;border-color:#0a0a0a}
+.light #hdr .sq em,.onlight #hdr .sq em{color:#5a5a56}
+@media(max-width:700px){.sqnav{gap:6px}.sq{width:36px;height:36px}.sq em{display:none}.brand-logo{width:40px!important;height:40px!important}}
+/* contact / press / privacy */
+.info{max-width:44rem;margin:0 auto;padding:clamp(120px,18vh,180px) max(5vw,20px) 90px;position:relative}
+.info h1{font:600 clamp(48px,9vw,104px)/.95 Inter,sans-serif;letter-spacing:-.05em;margin:0 0 30px}
+.info-mark{display:block;width:clamp(70px,12vw,120px);color:#0a0a0a;margin-bottom:18px;transform:rotate(-4deg)}
+.info-mark svg{display:block;width:100%;height:auto}
+.info p{font-size:19px;line-height:1.6;color:#2b2b28;margin:0 0 22px;max-width:36rem}
+.info dl{margin:28px 0 0;border-top:1px solid #dcdcd6}
+.info dt{font-size:11px;letter-spacing:.14em;color:#8a8a84;text-transform:uppercase;margin-top:18px}
+.info dd{margin:4px 0 0;font-size:18px;padding-bottom:16px;border-bottom:1px solid #e6e6e1}
+.info a{color:#0a0a0a;text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}
+.info .addr{display:block;font-size:12px;color:#8a8a84;margin-top:4px}
+.info ul{margin:0 0 26px;padding:0;list-style:none;border-top:1px solid #dcdcd6}
+.info li{padding:14px 0 14px 26px;border-bottom:1px solid #e6e6e1;font-size:17px;line-height:1.55;color:#2b2b28;position:relative}
+.info li::before{content:"";position:absolute;left:4px;top:24px;width:8px;height:8px;border-radius:50%;background:#0a0a0a}
+.info .small{font-size:12px;color:#8a8a84}
+
+
+/* home: the white notebook part */
+.homedyn{transition:background-color .1s linear}
+.homedyn main{background:transparent}
+.notebook{position:relative;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12vh max(4vw,16px) 10vh;color:#0a0a0a}
+.nb-in{width:min(1200px,100%)}
+.sc{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,5vw,72px);align-items:center}
+.sc-kick{font-size:11px;letter-spacing:.16em;color:#8a8a84;margin:0 0 14px}
+.sc-title{font-size:clamp(48px,8vw,112px);line-height:.9;letter-spacing:-.04em;font-weight:500;margin:0 0 18px;color:#0a0a0a}
+.sc-line{font-size:clamp(17px,1.6vw,21px);line-height:1.45;color:#2a2a27;margin:0 0 14px;max-width:30ch}
+.sc-meta{font-size:11px;letter-spacing:.08em;color:#8a8a84;margin:0 0 26px}
+.sc-btns{display:flex;flex-wrap:wrap;gap:10px}
+.sc-btn{display:inline-block;padding:12px 20px;background:#0a0a0a;color:#f5f5f2;font-size:13px;text-decoration:none;border:1px solid #0a0a0a;transition:background .2s,color .2s}
+.sc-btn:hover{background:transparent;color:#0a0a0a}
+.sc-btn.ghost{background:transparent;color:#0a0a0a;border-color:rgba(10,10,10,.2)}
+.sc-btn.ghost:hover{border-color:#0a0a0a}
+.sc-video{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden}
+.sc-video iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.sc-poster{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.sc-line{margin-bottom:26px!important}
+.sc-poster span{display:none}
+.sc-play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:14px;background:linear-gradient(transparent 40%,rgba(0,0,0,.45));border:0;color:#fff;cursor:pointer}
+.sc-play i{width:52px;height:52px;border:1px solid rgba(255,255,255,.5);display:grid;place-items:center;transition:background .2s,border-color .2s}
+.sc-play i::after{content:"";border-left:12px solid #fff;border-top:7px solid transparent;border-bottom:7px solid transparent;margin-left:3px}
+.sc-play span{font-size:11px;letter-spacing:.16em}
+.sc-play:hover i{background:#fff;border-color:#fff}.sc-play:hover i::after{border-left-color:#000}
+.sc-more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:clamp(40px,7vw,90px)}
+.sc-card{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:16px;align-items:center;text-decoration:none;color:#0a0a0a;padding:12px;border:1px solid rgba(10,10,10,.1);transition:border-color .2s}
+.sc-card:hover{border-color:#0a0a0a}
+.sc-cov{grid-row:span 2;width:96px;aspect-ratio:1;position:relative;background:#000;overflow:hidden}
+.sc-cov span{display:none}
+.sc-card>span{font-size:13px;letter-spacing:.06em;align-self:end}
+.sc-card>em{font-style:normal;font-size:11px;color:#8a8a84;align-self:start;margin-top:4px}
+@media(max-width:800px){.sc{grid-template-columns:1fr}.sc-more{grid-template-columns:1fr}.sc-cov{width:72px}}
+.nb-link{margin-top:4vh;font-size:12px;letter-spacing:.08em;color:#3d3d3a;text-decoration:none;border-bottom:1px solid #b8b8b2;padding-bottom:4px}
+.nb-link:hover{color:#0a0a0a;border-color:#0a0a0a}
+@media(max-width:700px){.sketch .sk-note{font-size:22px}.notebook{min-height:80svh}}
+.onlight.immersive>header{background:linear-gradient(rgba(245,245,242,.85),transparent)!important}
+.homedyn.onlight footer{border-color:#e2e2dd!important;color:#0a0a0a}
+.homedyn.onlight footer .text-neutral-400,.homedyn.onlight #fnav a,.homedyn.onlight .flinks a{color:#6b6b66!important}
+.homedyn.onlight .flog{border-color:#dcdcd6;color:#3d3d3a}.homedyn.onlight .flog .mono{color:#0a0a0a}
+footer .look{font-size:11px;color:#6b6b66;margin-left:8px;letter-spacing:.06em}
+
+
+/* SOUND: the crate */
+.disco{max-width:1200px;margin:0 auto;padding:48px max(4vw,16px) 120px}
+.disco-bar{display:flex;justify-content:space-between;font-size:11px;letter-spacing:.16em;color:#777;border-bottom:1px solid #1d1d1d;padding-bottom:14px;margin-bottom:40px}
+.crate{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:56px 40px}
+.rec{display:block;color:#f5f5f2;text-decoration:none}
+.rec-art{position:relative;aspect-ratio:1;margin-bottom:16px}
+.sleeve{position:absolute;inset:0;z-index:2;width:100%;height:100%;object-fit:cover;background:#0b0b0b;box-shadow:0 10px 30px rgba(0,0,0,.5);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.sleeve>span{position:absolute;left:12px;bottom:10px;font-size:10px;letter-spacing:.14em;color:rgba(255,255,255,.25)}
+.rec .sleeve.flex>span{display:none}
+.disc{position:absolute;top:4%;left:4%;width:92%;height:92%;border-radius:50%;z-index:1;background:radial-gradient(circle,#0a0a0a 0 2%,transparent 2.2%),repeating-radial-gradient(circle,#111 0 1.5px,#1c1c1c 1.5px 3px);box-shadow:0 0 0 1px #222;transition:transform .6s cubic-bezier(.2,.8,.2,1)}
+.disc i{position:absolute;inset:34%;border-radius:50%;background:#f5f5f2}
+.disc i::after{content:"";position:absolute;inset:44%;border-radius:50%;background:#0a0a0a}
+.rec:hover .disc,.rec:focus-visible .disc{transform:translateX(42%) rotate(120deg)}
+.rec:hover .sleeve,.rec:focus-visible .sleeve{transform:translateX(-6%)}
+.rec-cat{font-size:10px;letter-spacing:.14em;color:#666;margin:0 0 6px}
+.rec-title{font-size:18px;font-weight:500;letter-spacing:-.01em;margin:0 0 4px}
+.rec-kind{font-size:11px;color:#888;margin:0}
+.rec-soon .sleeve{background:transparent;border:1px dashed #2a2a2a;box-shadow:none}
+.rec-soon .rec-cat{color:#444}
+@media(max-width:900px){.crate{grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 28px}.rec:hover .disc{transform:translateX(28%) rotate(120deg)}}
+.wimg{margin:48px 0 0}.wimg img{display:block;width:100%;height:auto}
 
 /* ---------- SHOP ---------- */
 :root{--red:#ff3b1f}
@@ -261,9 +390,9 @@ canvas.ht{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 <body class="min-h-screen flex flex-col selection:bg-white selection:text-black">
 
 <div class="edge edge-top" aria-hidden="true"></div><div class="edge edge-bot" aria-hidden="true"></div>
-<header id="hdr" class="w-full px-6 py-4 flex flex-col md:flex-row items-center justify-between gap-4 z-50 bg-black/90 backdrop-blur-md sticky top-0">
+<header id="hdr" class="w-full px-4 md:px-6 py-3 md:py-4 flex flex-row items-center justify-between gap-3 z-50 bg-black/90 backdrop-blur-md sticky top-0">
   <a href="#home" class="brand-logo" aria-label="INXORB home"><img src="inx_logo.svg" alt="INXORB" width="44" height="44"></a>
-  <nav id="nav" class="flex flex-wrap justify-center gap-x-7 gap-y-2 text-sm font-medium tracking-wide"></nav>
+  <nav id="nav" class="sqnav" aria-label="Sections"></nav>
 </header>
 
 <canvas id="burst" aria-hidden="true"></canvas>
@@ -271,9 +400,9 @@ canvas.ht{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 
 <footer class="w-full px-6 py-8 border-t border-neutral-900 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
   <a href="#log" id="flog" class="flog"><span class="mono">LOG</span><span>The process, for the curious</span><i aria-hidden="true">&rarr;</i></a>
-  <div><span class="text-lg font-medium tracking-tight">Inxorb</span>
+  <div><span class="text-lg font-medium tracking-tight">Inxorb</span> <span class="mono look">look around.</span>
     <div id="fnav" class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs mono text-neutral-400"></div></div>
-  <div class="flex gap-6 text-xs text-neutral-400 mono"><a href="#" class="hover:text-white">Contact</a><a href="#" class="hover:text-white">Press</a><a href="#" class="hover:text-white">Privacy</a></div>
+  <div class="flex gap-6 text-xs text-neutral-400 mono flinks"><a href="#contact">Contact</a><a href="#press">Press</a><a href="#privacy">Privacy</a><a href="#log">Log</a></div>
 </footer>
 
 <div class="sheet-wrap" id="wrap" aria-hidden="true"><div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="s-title"></div></div>
@@ -300,13 +429,29 @@ if (LITE) document.documentElement.classList.add('lite');
    1. MENU
    ================================================================ */
 const CATEGORIES = [
-  { id:'sound',   look:'cosmos', kick:'Section 01', name:'SOUND',   line:'Music, scores and soundscapes.' },
-  { id:'dedcyte', look:'decay', kick:'Section 02', name:'DEDCYTE', line:'The game.' },
-  { id:'lab',     look:'ash', kick:'Section 03', name:'LAB', line:'Experiments, tests and work in progress.' },
+  { id:'sound',   icon:'zigzag', look:'cosmos', kick:'Section 01', name:'SOUND',   line:'Records. Pull one out.' },
+  { id:'products', icon:'eye', look:'decay', kick:'Section 02', name:'PRODUCTS', line:'Games, software and things made to use.' },
+  { id:'lab',     icon:'dots', look:'ash', kick:'Section 03', name:'LAB', line:'Experiments, tests and work in progress.' },
   { id:'log',     look:'night', kick:'For the curious', menu:false, name:'LOG',     line:'Everything made along the way: prints, rigs, tests and mistakes.' },
-  { id:'shop',    look:'ember', kick:'', name:'SHOP',    line:'Things you can take home.' },
+  { id:'shop',    icon:'fish', look:'ember', kick:'', name:'SHOP',    line:'Things you can take home.' },
 ];
 
+/* his own handwriting, traced to crisp shapes (they take the colour of the text around them) */
+const HAND = {"squiggle": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"34.4 48.8 56.6 26.2\"><path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M89.00 67.75 L88.88 67.62 L88.88 67.38 L88.38 67.00 L87.75 67.00 L86.88 67.38 L86.62 67.62 L85.88 68.00 L85.62 68.00 L84.62 68.50 L84.38 68.50 L84.25 68.38 L84.38 67.38 L84.12 66.75 L83.62 66.25 L83.38 66.12 L82.88 66.12 L82.75 66.00 L80.88 66.12 L79.38 66.88 L78.62 67.00 L78.50 67.12 L77.62 67.12 L77.12 66.75 L77.12 66.00 L77.38 65.50 L79.00 63.88 L79.25 63.38 L79.25 63.00 L78.88 62.38 L78.62 62.25 L77.88 62.25 L77.00 62.75 L75.75 63.12 L74.62 63.75 L73.88 63.88 L73.75 64.00 L73.25 64.00 L73.12 64.12 L72.50 64.00 L72.12 63.50 L72.25 63.00 L73.25 62.00 L75.38 60.62 L77.00 59.00 L77.12 58.75 L77.12 58.12 L77.00 57.88 L76.38 57.50 L75.88 57.50 L74.62 58.00 L73.75 58.12 L73.62 58.00 L73.50 57.25 L73.00 56.75 L72.12 56.75 L71.12 57.25 L70.62 57.25 L70.50 57.38 L70.38 57.25 L70.12 57.25 L69.75 56.88 L69.50 56.00 L68.75 55.38 L68.00 55.50 L67.00 56.12 L64.38 58.88 L63.62 59.25 L63.25 59.62 L62.50 60.00 L61.75 60.62 L61.12 60.88 L60.62 60.88 L60.25 60.50 L60.38 60.12 L68.50 52.00 L68.62 51.75 L68.62 51.12 L68.00 50.75 L67.00 50.75 L66.88 50.88 L66.12 51.00 L64.50 52.00 L64.00 52.00 L63.50 51.00 L63.00 50.75 L62.38 50.75 L61.38 51.25 L58.75 53.88 L58.50 54.00 L58.00 54.00 L57.00 53.62 L55.75 53.62 L54.88 54.00 L54.50 54.25 L49.88 58.88 L49.75 58.88 L49.12 59.50 L49.00 59.50 L46.50 61.50 L45.88 61.62 L45.75 61.50 L45.88 60.75 L46.38 59.75 L46.88 59.12 L47.12 58.50 L47.62 57.88 L48.25 56.75 L49.12 55.88 L49.12 55.75 L50.12 54.62 L50.12 54.38 L50.25 54.25 L50.25 53.62 L50.12 53.38 L49.62 53.12 L49.50 53.25 L49.25 53.25 L48.50 54.38 L47.12 55.88 L46.12 57.38 L45.75 58.25 L45.25 58.88 L44.75 59.88 L44.12 60.62 L43.88 61.12 L40.38 65.50 L39.88 66.62 L39.25 67.50 L39.00 68.25 L38.00 69.62 L36.75 71.00 L36.38 71.75 L36.38 72.50 L36.50 72.75 L37.00 73.00 L37.62 72.88 L38.00 72.50 L38.38 71.75 L39.88 70.12 L39.88 70.00 L43.00 66.88 L43.00 66.75 L45.00 64.88 L45.00 64.75 L45.50 64.25 L45.62 64.25 L46.75 63.12 L47.38 62.75 L49.38 61.00 L50.00 60.62 L50.62 60.00 L51.12 59.75 L51.50 59.75 L52.25 60.50 L52.88 60.50 L53.88 59.75 L54.12 59.75 L54.25 59.62 L54.75 59.62 L54.88 59.75 L56.00 59.75 L56.25 59.62 L57.38 58.50 L58.88 57.38 L61.12 56.25 L61.38 56.25 L61.62 56.62 L61.12 57.12 L60.88 57.62 L58.88 59.62 L58.00 61.00 L58.00 61.50 L57.88 61.75 L58.00 61.88 L58.00 62.25 L58.25 62.62 L58.88 62.88 L59.88 62.88 L60.00 62.75 L60.50 62.75 L61.62 62.12 L61.88 62.12 L63.50 61.12 L64.00 61.12 L65.00 61.62 L65.88 61.62 L67.12 60.88 L67.88 60.88 L68.25 61.25 L68.62 62.12 L69.25 62.75 L69.75 62.88 L70.25 63.38 L70.12 63.88 L69.75 64.50 L69.75 65.12 L70.12 65.62 L70.38 65.75 L72.75 65.75 L72.88 65.62 L73.38 65.62 L74.62 65.12 L75.25 65.12 L75.50 65.38 L75.50 65.62 L74.75 66.25 L74.50 66.75 L74.50 67.38 L74.62 67.62 L75.25 68.12 L76.25 68.62 L76.62 68.62 L76.75 68.75 L78.12 68.75 L78.25 68.62 L79.25 68.50 L80.00 68.12 L80.25 68.12 L80.62 68.50 L80.50 68.88 L79.50 69.75 L78.38 70.25 L77.50 71.00 L77.25 71.50 L77.25 71.75 L77.38 71.88 L77.38 72.12 L78.00 72.62 L79.12 72.75 L79.25 72.62 L79.75 72.62 L81.12 72.00 L82.38 71.75 L83.50 71.00 L85.00 70.25 L86.75 70.38 L87.38 70.00 L88.75 68.62Z\"/></svg>", "dots": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"46.2 41.8 37.6 40.8\"><path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M50.12 68.25 L49.00 69.38 L48.50 70.62 L48.38 71.88 L48.25 72.00 L48.25 74.62 L48.38 74.75 L48.50 75.75 L49.12 77.38 L50.50 78.88 L50.50 79.00 L51.38 79.88 L52.62 80.38 L53.25 80.38 L53.38 80.50 L54.12 80.50 L54.25 80.38 L57.62 80.38 L57.75 80.25 L59.00 80.00 L60.00 79.38 L60.62 78.62 L60.88 78.12 L60.88 77.50 L61.00 77.38 L60.88 75.88 L60.75 75.75 L60.75 75.38 L60.62 75.25 L59.88 72.75 L59.50 72.00 L59.25 71.75 L59.00 71.12 L58.12 70.00 L57.50 68.88 L55.75 67.25 L55.25 67.00 L54.12 66.88 L54.00 66.75 L52.25 67.00Z M62.50 55.12 L61.75 55.75 L61.62 56.12 L60.25 57.50 L60.00 58.00 L60.00 58.38 L59.88 58.50 L59.88 63.25 L60.00 63.38 L60.12 64.62 L61.00 66.25 L62.38 67.50 L63.38 68.00 L64.25 68.25 L64.62 68.50 L64.88 68.50 L65.38 68.75 L65.75 68.75 L65.88 68.88 L67.50 68.88 L67.62 68.75 L67.88 68.75 L68.75 68.25 L70.00 67.00 L70.88 66.38 L72.00 64.88 L72.00 64.62 L72.25 64.25 L72.38 63.12 L72.50 63.00 L72.50 60.75 L72.38 60.62 L72.38 60.25 L72.12 59.75 L72.12 59.38 L71.88 58.88 L71.75 58.12 L71.38 57.38 L70.62 56.62 L69.50 56.00 L68.25 55.88 L68.12 55.75 L67.38 55.75 L67.25 55.62 L66.00 55.50 L65.88 55.38 L64.88 55.38 L64.75 55.25 L64.12 55.25 L64.00 55.12Z M71.25 44.38 L70.25 45.38 L70.00 45.88 L69.88 46.62 L69.50 47.50 L69.50 48.00 L69.38 48.12 L69.38 49.88 L69.50 50.00 L69.50 50.50 L69.62 50.62 L69.75 51.25 L70.12 51.88 L70.12 52.12 L70.62 52.75 L71.38 54.25 L72.75 55.62 L73.38 56.00 L74.25 56.12 L74.38 56.25 L75.62 56.25 L75.75 56.38 L76.62 56.38 L76.75 56.25 L77.62 56.12 L78.88 55.50 L79.12 55.50 L80.38 54.62 L81.25 53.38 L81.62 52.62 L81.75 51.88 L81.88 51.75 L81.88 49.50 L81.75 49.38 L81.75 48.88 L81.62 48.75 L81.12 47.12 L78.38 44.75 L77.12 44.12 L75.62 44.00 L75.50 43.88 L73.00 43.75 L72.88 43.88 L72.25 43.88 L72.12 44.00 L71.88 44.00Z\"/></svg>", "marks": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"7.2 9.8 82.4 101.2\"><path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M9.25 96.12 L9.25 96.62 L9.75 97.12 L10.12 97.88 L11.12 98.88 L11.12 99.00 L11.88 99.62 L12.50 101.00 L12.50 101.88 L12.12 102.50 L12.00 103.38 L11.12 104.12 L11.00 105.00 L11.12 105.12 L11.50 105.12 L11.88 104.62 L12.00 103.62 L13.12 102.38 L13.75 102.38 L14.25 102.88 L14.88 103.25 L15.25 104.25 L16.00 105.00 L16.25 105.62 L16.75 106.12 L17.25 107.12 L17.75 107.62 L18.00 108.62 L18.50 109.00 L18.75 108.75 L18.75 108.12 L18.62 107.88 L17.88 107.25 L17.62 106.75 L17.62 106.50 L17.00 105.88 L16.62 105.12 L16.12 104.62 L15.88 104.12 L15.88 103.88 L15.62 103.50 L15.12 103.12 L14.75 102.25 L14.12 101.50 L14.12 101.25 L14.00 101.12 L14.00 100.25 L14.75 99.38 L14.75 99.12 L14.88 99.00 L14.88 98.25 L14.75 98.12 L14.12 98.62 L14.00 99.38 L13.62 99.75 L12.88 99.75 L12.75 99.62 L12.50 99.62 L11.88 99.12 L11.75 98.75 L11.00 98.00 L10.75 97.50 L9.88 96.75 L9.75 96.38 L9.50 96.12Z M63.00 40.62 L62.75 40.75 L62.62 41.00 L62.62 41.75 L62.50 41.88 L62.50 43.25 L62.75 43.62 L62.88 44.50 L63.00 44.62 L63.00 46.25 L63.12 46.38 L63.12 46.62 L63.50 46.88 L63.75 46.75 L63.88 46.50 L63.88 45.88 L63.75 45.75 L63.62 44.50 L63.50 44.38 L63.38 43.25 L63.25 43.12 L63.25 41.38 L63.38 41.12 L63.25 41.00 L63.25 40.75Z M65.75 39.88 L65.75 40.75 L65.88 40.88 L65.88 46.00 L66.12 46.62 L66.50 46.75 L66.88 46.50 L66.88 46.25 L67.00 46.12 L67.00 45.75 L66.88 45.62 L66.88 44.12 L66.75 44.00 L66.75 42.25 L66.62 42.12 L66.62 41.50 L66.50 41.38 L66.50 40.88 L66.38 40.75 L66.12 39.88Z M60.25 39.00 L60.00 40.00 L60.12 40.12 L60.12 41.38 L60.25 41.50 L60.25 42.25 L60.38 42.38 L60.38 44.25 L60.50 44.38 L60.50 45.00 L60.62 45.12 L60.62 45.88 L60.75 46.12 L61.12 46.38 L61.38 46.25 L61.50 46.00 L61.50 45.25 L61.12 44.50 L61.12 42.88 L61.00 42.75 L61.00 41.62 L60.88 41.50 L60.88 39.38 L60.62 39.00Z M71.50 12.12 L71.38 12.75 L71.88 14.00 L71.88 14.62 L72.00 14.75 L72.00 17.50 L71.88 17.62 L71.75 21.25 L72.12 21.75 L73.00 21.75 L73.75 21.12 L74.25 20.88 L74.50 20.88 L75.50 20.00 L76.12 19.75 L77.12 19.00 L77.38 19.00 L77.75 18.75 L78.62 18.62 L78.75 18.75 L79.38 18.88 L79.75 19.12 L80.38 19.75 L80.75 19.88 L81.75 20.75 L82.62 21.12 L83.50 22.00 L84.25 22.50 L85.00 22.50 L85.38 22.00 L85.50 20.62 L85.62 20.50 L85.62 20.12 L85.88 19.50 L86.12 17.00 L86.75 16.12 L87.12 14.75 L87.62 14.00 L87.62 13.12 L87.12 12.75 L86.38 12.88 L85.88 13.12 L85.25 13.75 L84.75 14.00 L84.12 14.12 L83.38 14.75 L82.88 14.88 L82.50 15.12 L82.25 15.12 L81.50 15.75 L81.25 15.75 L80.38 16.12 L79.88 16.62 L79.38 16.88 L78.38 16.88 L76.88 15.75 L75.88 14.75 L75.75 14.75 L73.00 12.00 L72.50 11.75 L71.88 11.75Z M85.50 14.88 L86.00 15.50 L86.00 16.00 L85.88 16.12 L85.88 16.38 L85.25 17.00 L85.00 17.50 L85.00 18.00 L84.88 18.12 L84.88 19.75 L84.75 19.88 L84.75 20.25 L84.25 20.62 L83.25 20.62 L82.88 20.25 L81.38 19.38 L80.38 18.50 L80.12 17.62 L80.62 17.00 L81.00 17.00 L81.62 16.75 L82.38 16.12 L83.50 15.75 L83.88 15.38 L84.75 14.88Z M73.25 14.12 L73.75 14.12 L77.12 17.25 L77.00 17.88 L76.25 18.62 L75.38 19.00 L74.50 19.75 L73.75 20.12 L73.12 20.00 L72.75 19.50 L72.75 14.88 L72.88 14.75 L72.88 14.50Z\"/></svg>", "fish": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"44.6 50.4 41.4 27.6\"><path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M83.75 53.88 L83.25 53.50 L82.88 53.50 L82.75 53.38 L79.75 53.38 L79.62 53.25 L78.88 53.25 L78.75 53.12 L78.00 53.12 L77.88 53.00 L76.38 53.00 L76.25 52.88 L74.75 52.88 L74.62 52.75 L73.38 52.75 L73.25 52.62 L72.12 52.62 L72.00 52.50 L69.38 52.38 L69.25 52.50 L68.75 52.50 L68.62 52.62 L67.62 52.75 L67.50 52.88 L66.00 52.88 L65.88 53.00 L64.50 53.00 L64.38 53.12 L64.00 53.12 L62.38 54.00 L62.12 54.00 L62.00 54.12 L61.00 54.38 L60.62 54.62 L60.00 54.75 L59.62 55.00 L59.38 55.00 L57.62 56.12 L56.25 57.38 L56.12 57.38 L54.75 58.75 L54.25 59.62 L54.25 60.12 L54.38 60.38 L54.75 60.75 L55.38 60.88 L55.50 60.75 L55.75 60.75 L56.88 59.75 L59.12 58.12 L59.88 58.12 L60.12 58.50 L59.62 59.75 L58.25 61.88 L58.25 62.12 L57.88 62.88 L57.88 63.25 L57.38 64.25 L57.12 64.50 L56.75 65.38 L55.75 66.88 L55.00 67.62 L54.12 68.00 L52.75 68.12 L52.62 68.25 L52.25 68.25 L52.12 68.38 L51.88 68.38 L51.00 68.75 L50.62 68.75 L50.50 68.88 L48.75 69.00 L48.62 69.12 L47.75 69.25 L47.25 69.50 L46.75 70.00 L46.62 70.62 L47.12 71.25 L47.38 71.25 L47.50 71.38 L48.50 71.38 L48.62 71.25 L49.50 71.25 L49.62 71.12 L51.75 71.12 L51.88 71.00 L52.38 71.00 L52.50 71.12 L53.00 71.12 L53.25 71.25 L53.50 71.62 L53.38 71.75 L53.38 72.00 L52.38 73.00 L52.25 73.00 L51.00 74.12 L50.75 74.75 L50.88 75.38 L51.12 75.75 L51.75 76.00 L52.00 75.88 L52.50 75.88 L54.62 74.38 L55.75 73.25 L56.62 72.00 L57.00 71.25 L57.75 70.50 L58.25 70.25 L59.12 70.12 L59.25 70.00 L60.12 70.00 L60.25 69.88 L61.62 69.75 L63.38 68.88 L63.62 68.88 L65.25 68.25 L67.25 67.88 L67.38 67.75 L68.00 67.62 L68.38 67.38 L70.50 66.75 L71.88 66.00 L72.12 66.00 L73.75 65.12 L74.00 65.12 L74.75 64.75 L75.50 64.12 L76.12 63.88 L76.75 63.38 L78.12 62.62 L79.88 61.00 L80.00 61.00 L82.00 59.00 L82.25 58.50 L83.12 57.38 L83.88 56.00 L83.88 55.62 L84.00 55.50 L84.00 54.38Z M68.88 57.62 L69.00 57.38 L69.62 56.88 L69.88 56.88 L70.00 56.75 L71.00 56.75 L71.62 57.00 L72.12 57.50 L72.12 58.12 L72.00 58.38 L71.12 59.12 L70.88 59.12 L70.75 59.25 L69.62 59.25 L69.38 59.12 L68.88 58.50Z\"/></svg>", "zigzag": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"36.2 46.8 54.6 30.0\"><path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M88.88 66.12 L88.62 65.50 L88.38 65.38 L87.75 65.38 L87.62 65.50 L85.88 66.00 L84.88 66.50 L84.62 66.75 L84.38 66.75 L84.00 67.00 L83.50 67.12 L82.75 67.62 L82.12 67.62 L81.12 66.75 L80.75 66.75 L80.62 66.62 L78.12 67.12 L77.00 67.62 L76.50 67.62 L76.12 67.25 L76.12 66.25 L75.75 65.50 L75.75 64.50 L75.88 64.38 L76.12 63.38 L75.88 62.75 L75.62 62.50 L75.00 62.25 L72.25 62.25 L72.12 62.38 L71.38 62.38 L71.25 62.50 L70.88 62.50 L70.38 62.75 L69.38 62.88 L69.25 63.00 L68.38 63.00 L68.12 62.75 L68.12 62.50 L68.38 62.12 L69.00 61.75 L69.62 61.12 L70.50 60.62 L71.25 60.00 L72.00 59.62 L72.50 59.12 L72.88 59.00 L74.75 57.62 L75.00 57.12 L75.00 56.50 L74.88 56.25 L74.50 56.00 L73.75 56.00 L73.62 56.12 L72.88 56.25 L71.88 56.75 L69.88 57.12 L69.00 57.62 L67.75 58.00 L67.00 58.50 L66.25 58.88 L66.00 58.88 L64.38 59.75 L63.75 59.75 L63.38 59.38 L64.62 57.38 L64.75 56.12 L65.12 55.38 L66.62 54.38 L67.50 54.00 L68.38 53.38 L69.50 52.88 L70.25 52.25 L71.25 51.75 L71.62 51.38 L72.50 50.88 L73.50 49.75 L73.50 49.25 L73.12 48.88 L72.88 48.88 L72.75 48.75 L71.50 48.75 L71.38 48.88 L69.88 49.00 L69.75 49.12 L69.38 49.12 L68.12 49.75 L67.75 49.75 L67.62 49.88 L67.25 49.88 L67.12 50.00 L66.50 50.12 L65.75 50.62 L64.12 51.12 L63.12 51.75 L61.88 52.12 L60.88 52.75 L59.38 53.12 L58.75 53.50 L58.50 53.50 L58.00 53.75 L57.62 53.75 L57.50 53.88 L57.12 53.88 L57.00 54.00 L56.00 54.25 L55.38 54.62 L54.38 54.88 L52.75 55.62 L51.25 56.00 L50.62 56.62 L50.00 56.88 L49.50 56.62 L49.62 56.12 L50.62 55.25 L50.75 55.25 L53.75 52.38 L54.00 51.50 L53.50 50.88 L53.12 50.88 L53.00 50.75 L51.88 50.88 L51.75 50.75 L51.50 50.75 L50.62 49.62 L49.25 49.75 L48.38 49.00 L47.38 49.00 L46.25 49.75 L45.62 50.00 L44.50 50.88 L43.75 51.25 L43.38 51.62 L42.62 52.00 L41.88 52.12 L41.38 52.38 L39.75 53.62 L39.25 53.88 L38.88 54.25 L38.62 54.75 L38.62 55.38 L38.25 56.25 L38.38 56.62 L38.75 57.00 L39.88 57.00 L40.50 56.75 L41.25 56.25 L42.88 56.38 L43.62 56.00 L44.25 55.88 L46.12 54.88 L46.38 54.88 L47.88 54.00 L48.62 53.88 L48.75 53.75 L49.38 53.75 L49.62 54.12 L49.50 54.25 L49.50 54.50 L49.00 55.00 L48.88 55.00 L47.88 56.00 L47.75 56.00 L46.75 57.00 L46.62 57.00 L45.88 57.75 L45.12 58.25 L44.38 59.00 L42.62 60.25 L42.38 60.88 L42.62 61.50 L42.88 61.62 L43.50 61.62 L44.50 61.12 L45.50 61.00 L45.75 61.25 L45.75 61.75 L45.50 62.25 L45.62 62.75 L46.00 63.00 L46.75 63.00 L48.12 62.38 L48.38 62.12 L49.38 61.88 L50.88 61.12 L52.38 60.75 L53.12 60.25 L55.00 59.75 L55.62 59.38 L55.88 59.38 L56.38 59.12 L57.38 59.00 L57.75 59.38 L57.75 59.62 L56.88 60.50 L56.12 61.62 L56.12 61.88 L56.00 62.00 L56.00 63.38 L55.25 64.12 L54.38 64.75 L53.38 65.25 L52.38 66.00 L50.50 67.75 L50.00 68.00 L49.50 68.50 L49.50 69.25 L50.00 69.62 L51.25 69.62 L52.62 69.12 L54.75 68.88 L56.38 68.12 L57.75 67.88 L58.75 67.50 L59.25 67.62 L59.50 68.00 L59.62 68.50 L59.88 68.75 L60.12 68.75 L60.25 68.88 L60.75 68.88 L60.88 68.75 L61.50 68.62 L62.38 68.12 L63.12 68.00 L63.25 67.88 L64.25 67.88 L64.50 68.25 L64.50 68.88 L64.62 69.12 L65.12 69.50 L65.75 69.38 L66.12 69.12 L66.38 69.12 L66.88 68.88 L67.62 68.88 L67.75 68.75 L68.00 68.75 L68.12 68.88 L68.12 69.25 L67.12 70.38 L67.12 70.88 L67.25 71.12 L67.62 71.38 L68.88 71.38 L69.38 71.75 L69.38 73.75 L69.25 73.88 L69.25 74.38 L69.75 74.75 L70.38 74.75 L71.75 74.00 L72.50 73.88 L72.62 73.75 L73.50 73.75 L74.75 73.12 L76.00 72.75 L77.00 72.12 L77.25 72.12 L77.62 71.88 L77.88 71.88 L78.62 71.38 L80.50 70.50 L80.75 70.25 L83.50 68.88 L83.75 68.88 L85.25 68.00 L86.12 67.75 L86.62 67.38 L86.88 67.38 L87.25 67.12 L88.00 67.00 L88.50 66.75 L88.75 66.50 L88.75 66.25Z M73.88 63.88 L73.88 64.50 L73.25 65.12 L72.50 65.50 L71.88 65.50 L71.62 65.25 L72.12 64.12 L72.62 63.62 L72.88 63.50 L73.38 63.50Z M69.62 59.25 L69.62 59.50 L69.25 59.88 L68.75 60.12 L67.88 61.00 L66.12 62.12 L62.88 64.75 L61.12 65.25 L60.75 65.50 L60.50 65.50 L60.00 65.75 L58.62 66.00 L57.00 66.75 L56.25 66.88 L55.75 67.12 L55.38 67.12 L54.25 67.62 L53.50 67.62 L53.38 67.50 L53.50 67.00 L54.50 66.00 L55.50 65.50 L57.62 64.00 L58.00 63.88 L59.88 62.50 L61.25 61.88 L62.25 61.75 L63.75 61.12 L65.00 60.88 L66.62 60.00 L67.50 59.75 L68.38 59.25 L68.62 59.25 L68.75 59.12 L69.50 59.12Z M62.00 58.38 L61.88 58.88 L60.12 60.50 L59.75 60.75 L59.25 60.75 L59.12 60.62 L59.12 60.25 L60.75 58.62 L61.25 58.25 L61.50 58.25 L61.62 58.12Z M68.88 51.25 L68.88 51.50 L68.50 51.88 L67.88 52.12 L67.00 52.88 L65.88 53.38 L62.88 55.38 L62.50 55.75 L60.75 56.62 L60.00 56.75 L59.88 56.88 L59.38 56.88 L59.25 57.00 L58.62 57.00 L58.50 57.12 L57.88 57.25 L57.25 57.62 L56.00 57.88 L55.88 58.00 L55.50 58.00 L53.75 58.75 L53.38 58.75 L53.12 58.50 L53.12 58.25 L55.62 56.00 L56.88 55.25 L57.12 55.25 L57.62 55.00 L58.12 55.00 L58.25 54.88 L59.25 54.62 L59.62 54.38 L61.38 53.88 L62.75 53.12 L64.00 52.75 L65.38 52.00 L66.50 51.75 L67.38 51.25 L67.62 51.25 L67.75 51.12 L68.75 51.12Z\"/></svg>", "eye": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"41.1 48.2 39.5 26.9\"><path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M71.62 55.12 L70.88 55.12 L70.62 55.25 L70.12 55.75 L70.00 56.62 L70.12 56.75 L70.25 57.38 L70.50 57.75 L70.50 58.00 L70.75 58.38 L70.75 58.62 L71.00 59.00 L71.12 59.62 L72.75 62.88 L72.75 63.25 L73.00 63.75 L73.12 64.50 L74.12 66.38 L74.88 67.50 L74.88 68.12 L74.75 68.38 L74.00 68.88 L73.25 69.00 L73.12 69.12 L72.62 69.12 L72.50 69.25 L71.88 69.25 L71.75 69.38 L70.12 69.38 L70.00 69.50 L69.38 69.50 L69.25 69.62 L68.62 69.62 L68.50 69.75 L67.25 69.88 L67.12 70.00 L66.38 70.00 L66.25 70.12 L64.75 70.12 L64.62 70.25 L63.25 70.25 L63.12 70.38 L62.38 70.38 L61.50 70.75 L60.88 71.50 L60.88 72.38 L61.25 72.88 L61.88 73.12 L63.75 73.12 L63.88 73.00 L65.12 73.00 L65.25 72.88 L66.62 72.88 L66.75 72.75 L67.38 72.75 L67.50 72.62 L68.00 72.62 L68.12 72.50 L69.25 72.38 L69.38 72.25 L70.00 72.25 L70.12 72.12 L72.00 72.12 L72.12 72.00 L73.00 72.00 L73.12 71.88 L74.12 71.75 L75.62 71.12 L76.12 71.12 L76.25 71.00 L77.25 70.88 L77.75 70.62 L78.38 70.00 L78.62 69.38 L78.50 68.38 L75.75 63.50 L75.38 62.00 L75.00 61.38 L74.88 60.88 L74.62 60.62 L74.12 59.62 L74.12 59.38 L73.62 58.38 L73.50 57.75 L73.12 57.12 L73.12 56.88 L72.50 55.75Z M62.38 54.62 L60.88 54.62 L59.50 55.25 L58.75 55.75 L56.38 58.00 L55.38 59.50 L54.88 60.88 L54.88 61.75 L55.00 61.88 L55.00 62.38 L55.25 62.75 L55.25 63.00 L56.75 65.38 L58.12 66.75 L58.88 67.25 L59.38 67.38 L59.75 67.62 L60.25 67.62 L60.38 67.75 L60.88 67.75 L61.00 67.62 L62.00 67.50 L63.00 67.00 L64.50 66.00 L66.12 64.38 L66.62 63.62 L67.00 62.62 L67.12 61.50 L67.25 61.38 L67.25 60.12 L67.12 60.00 L67.12 59.50 L67.00 59.38 L66.88 58.75 L66.38 58.00 L65.75 57.38 L65.25 56.62 L64.25 55.62 L64.12 55.62 L63.62 55.12Z M57.88 50.25 L57.00 50.25 L56.88 50.38 L56.62 50.38 L54.25 51.62 L54.00 51.62 L52.25 52.50 L51.75 52.88 L51.12 53.00 L50.75 53.25 L47.50 54.25 L47.12 54.50 L46.88 54.50 L46.38 54.75 L46.00 54.75 L45.38 55.00 L44.88 55.00 L44.12 55.38 L43.38 56.12 L43.12 56.75 L43.12 57.38 L43.25 57.50 L43.25 57.75 L43.88 58.88 L44.38 59.38 L45.88 61.38 L46.50 62.00 L47.00 62.75 L47.75 63.50 L48.00 64.00 L48.75 64.88 L48.88 65.25 L49.12 65.50 L49.12 65.75 L49.75 66.88 L49.75 67.12 L50.12 67.88 L50.75 68.75 L50.75 69.00 L51.38 70.25 L51.75 70.75 L52.12 71.00 L53.00 71.00 L53.75 70.38 L53.88 70.12 L53.88 69.00 L53.75 68.88 L53.75 68.62 L52.62 66.50 L52.38 66.25 L52.25 65.75 L51.25 63.62 L50.88 63.25 L49.88 61.75 L47.50 59.00 L47.12 58.25 L47.12 57.62 L47.75 57.12 L49.50 56.62 L50.50 56.12 L51.25 56.00 L52.00 55.62 L52.25 55.62 L52.88 55.25 L53.12 55.25 L53.62 54.88 L55.38 54.00 L55.62 54.00 L56.00 53.75 L56.50 53.62 L56.75 53.38 L58.12 52.62 L58.50 52.25 L58.75 51.75 L58.75 51.00 L58.25 50.38 L58.00 50.38Z\"/></svg>", "inxorb": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"14.6 32.0 90.9 65.0\"><path fill=\"currentColor\" fill-rule=\"evenodd\" d=\"M16.88 75.75 L16.62 76.12 L16.75 76.75 L17.25 77.12 L17.75 77.12 L18.00 77.00 L18.25 76.62 L18.12 76.12 L17.50 75.62Z M19.25 73.00 L18.75 73.38 L18.75 73.75 L18.62 73.88 L18.75 74.50 L19.38 75.25 L19.62 75.38 L20.12 75.38 L20.38 75.25 L20.62 74.88 L20.62 74.62 L20.75 74.50 L20.62 73.88 L20.00 73.12 L19.75 73.00Z M27.62 72.50 L27.38 72.62 L27.25 72.88 L27.25 73.88 L27.62 74.62 L27.62 74.88 L28.00 75.75 L28.00 76.12 L28.62 77.25 L28.75 77.88 L29.25 78.75 L29.25 79.00 L29.75 79.88 L30.00 80.75 L30.88 82.50 L31.00 83.25 L31.50 84.25 L32.12 86.38 L32.50 87.00 L32.50 87.25 L32.75 87.75 L32.75 88.25 L32.88 88.38 L32.88 89.00 L33.00 89.12 L33.12 90.12 L33.38 90.62 L34.00 91.25 L34.50 91.25 L34.88 90.75 L34.88 89.75 L34.75 89.62 L34.62 88.75 L34.38 88.25 L34.12 86.88 L34.00 86.75 L33.75 85.75 L33.50 85.38 L33.50 85.12 L33.25 84.75 L32.62 82.62 L32.00 81.38 L31.88 80.75 L31.12 79.38 L31.00 78.75 L30.38 77.62 L30.38 77.38 L29.88 76.38 L29.75 75.75 L29.12 74.50 L29.12 74.12 L29.00 74.00 L28.88 73.38 L28.38 72.75 L27.88 72.50Z M92.50 67.88 L92.25 67.75 L91.50 67.75 L91.25 67.88 L89.50 69.50 L88.88 69.88 L87.88 70.75 L87.50 70.88 L86.50 71.62 L86.12 71.75 L84.75 72.75 L84.25 72.88 L83.50 73.25 L82.88 73.75 L82.25 74.00 L81.38 74.75 L81.00 74.88 L79.50 76.00 L78.88 76.25 L78.25 76.75 L77.12 77.25 L76.50 77.75 L75.62 78.12 L72.50 80.25 L71.88 80.50 L71.25 81.00 L70.88 81.12 L69.75 81.88 L67.38 83.75 L66.88 84.00 L66.38 84.50 L66.12 85.00 L66.25 85.50 L66.75 85.88 L67.12 85.88 L67.75 85.62 L69.88 84.00 L71.12 83.25 L71.50 82.88 L72.25 82.38 L72.88 82.12 L73.88 81.38 L74.25 81.25 L75.38 80.38 L76.00 80.12 L77.25 79.25 L78.38 78.75 L79.00 78.25 L79.88 77.88 L80.62 77.25 L81.00 77.12 L82.12 76.25 L83.25 75.62 L83.62 75.25 L86.12 74.00 L87.50 73.00 L87.88 72.88 L89.75 71.62 L92.38 69.25 L92.62 68.75 L92.62 68.12Z M43.38 61.12 L42.62 61.12 L42.12 61.62 L41.88 63.12 L42.00 63.25 L42.00 64.38 L42.12 64.50 L42.25 65.75 L42.38 65.88 L42.62 69.25 L42.75 69.38 L42.75 70.12 L42.88 70.25 L42.88 71.00 L43.00 71.12 L43.25 73.62 L43.38 73.75 L43.38 74.38 L43.50 74.50 L43.50 75.00 L43.62 75.12 L43.62 75.62 L43.75 75.75 L43.75 76.38 L43.88 76.50 L43.88 77.00 L44.00 77.12 L44.00 78.00 L43.62 78.38 L43.12 78.38 L42.00 77.38 L39.38 73.88 L38.25 72.62 L38.00 72.12 L35.88 69.75 L34.75 69.00 L34.12 69.00 L33.88 69.12 L33.50 69.62 L33.50 70.62 L34.00 71.88 L34.00 72.25 L34.12 72.38 L34.38 73.38 L34.62 73.75 L35.00 75.25 L35.62 76.50 L35.62 76.75 L35.88 77.12 L36.00 77.88 L36.62 79.25 L36.62 79.62 L36.75 79.75 L36.75 80.12 L37.00 80.75 L37.00 81.25 L37.12 81.38 L37.12 81.75 L37.38 82.25 L37.38 82.62 L37.50 82.75 L37.50 83.12 L37.75 83.75 L37.75 84.25 L37.88 84.38 L37.88 85.00 L38.00 85.12 L38.12 86.00 L38.75 87.50 L39.12 87.88 L39.75 87.88 L40.00 87.62 L40.12 86.88 L40.00 86.75 L40.00 86.25 L39.88 86.12 L39.75 85.25 L39.50 84.75 L39.50 84.38 L39.38 84.25 L39.38 83.88 L39.12 83.25 L39.12 82.75 L39.00 82.62 L39.00 82.12 L38.88 82.00 L38.62 80.62 L38.25 79.75 L37.88 77.88 L37.12 76.38 L37.00 75.62 L36.75 75.12 L36.75 74.75 L36.62 74.62 L36.62 74.12 L36.75 74.00 L37.12 74.00 L38.62 75.50 L40.12 77.50 L40.38 78.00 L41.38 79.00 L41.50 79.00 L42.50 80.00 L43.38 80.50 L44.75 81.62 L45.00 81.75 L46.00 81.75 L46.62 81.00 L46.50 80.25 L46.00 79.25 L45.75 77.50 L45.38 76.50 L45.38 76.00 L45.25 75.88 L45.25 75.38 L45.12 75.25 L45.12 74.75 L45.00 74.62 L44.88 72.38 L44.75 72.25 L44.75 71.62 L44.62 71.50 L44.62 71.00 L44.50 70.88 L44.50 70.38 L44.38 70.25 L44.38 69.75 L44.25 69.62 L44.25 69.00 L44.12 68.88 L44.00 65.75 L43.88 65.62 L43.88 64.88 L43.75 64.75 L43.75 64.12 L43.62 64.00 L43.62 62.12 L43.75 62.00 L43.75 61.75 L43.62 61.62 L43.62 61.38Z M99.88 60.38 L99.50 60.00 L98.62 60.00 L98.50 60.12 L98.25 60.12 L94.88 62.00 L94.62 62.00 L93.25 62.75 L92.38 63.00 L90.12 64.12 L89.88 64.38 L89.25 64.62 L89.00 64.88 L87.75 65.50 L86.88 66.12 L86.25 66.38 L86.00 66.62 L83.62 67.88 L81.62 69.25 L81.25 69.38 L79.62 70.50 L78.62 71.00 L77.75 71.75 L77.00 72.12 L76.12 72.88 L75.38 73.25 L73.38 74.75 L72.25 75.38 L70.38 76.75 L70.00 76.88 L69.62 77.25 L68.00 78.25 L67.25 78.88 L66.62 79.12 L65.75 79.88 L64.75 80.38 L64.38 80.75 L61.25 82.75 L60.88 83.12 L59.38 84.00 L58.88 84.50 L57.88 85.00 L57.00 85.75 L56.62 85.88 L55.88 86.50 L54.62 87.25 L54.25 87.62 L52.62 88.62 L50.12 90.50 L49.12 91.00 L48.50 91.50 L47.88 91.75 L46.62 92.75 L45.88 93.12 L45.25 94.00 L45.25 94.62 L45.75 95.00 L46.25 95.00 L46.88 94.75 L47.75 94.00 L51.88 91.50 L52.75 90.75 L54.00 90.00 L54.50 89.50 L55.75 88.75 L56.88 87.88 L57.25 87.75 L57.75 87.25 L58.50 86.88 L59.62 86.00 L60.38 85.62 L61.50 84.75 L62.75 84.00 L63.12 83.62 L64.25 83.00 L65.12 82.25 L65.75 82.00 L66.50 81.38 L67.62 80.75 L68.00 80.38 L71.50 78.12 L71.88 77.75 L72.25 77.62 L73.75 76.50 L74.88 75.88 L75.38 75.38 L76.50 74.75 L77.00 74.25 L77.75 73.88 L78.50 73.25 L79.62 72.62 L80.75 71.75 L81.75 71.25 L82.75 70.50 L83.12 70.38 L83.38 70.12 L83.75 70.00 L84.38 69.50 L85.00 69.25 L85.88 68.62 L86.75 68.25 L88.25 67.25 L89.12 66.88 L89.75 66.38 L90.38 66.12 L91.25 65.50 L91.75 65.25 L92.00 65.25 L92.88 64.75 L93.12 64.75 L94.25 64.12 L95.12 63.88 L95.88 63.50 L96.12 63.25 L97.12 62.88 L97.75 62.38 L99.25 61.75 L99.88 61.00Z M52.88 59.88 L52.38 59.88 L52.12 60.00 L51.88 60.38 L51.75 61.12 L51.62 61.25 L51.50 62.62 L51.38 62.75 L51.00 64.62 L50.88 64.75 L50.88 65.00 L50.38 65.50 L50.12 65.62 L49.50 65.50 L49.12 65.25 L47.88 64.88 L47.00 64.38 L46.75 64.38 L46.25 64.12 L45.62 64.25 L45.38 64.50 L45.38 65.12 L45.88 65.62 L46.50 66.00 L46.75 66.00 L47.62 66.50 L47.88 66.50 L48.50 66.88 L48.75 66.88 L49.25 67.12 L49.88 67.88 L49.88 68.88 L49.75 69.00 L49.75 69.50 L49.50 70.12 L49.50 70.62 L49.38 70.75 L49.38 71.25 L49.25 71.38 L49.00 73.12 L48.88 73.25 L48.62 74.62 L48.25 75.50 L48.12 76.88 L48.00 77.00 L47.88 79.50 L47.75 79.62 L47.62 81.12 L47.88 81.75 L48.12 82.00 L48.75 82.00 L49.25 81.25 L49.25 80.38 L49.38 80.25 L49.50 78.50 L49.62 78.38 L49.75 76.62 L49.88 76.50 L49.88 75.75 L50.00 75.62 L50.12 74.50 L50.25 74.38 L50.25 74.12 L50.75 72.88 L50.75 72.50 L50.88 72.38 L50.88 71.62 L51.00 71.50 L51.12 70.00 L51.38 69.38 L51.88 68.88 L52.88 68.88 L54.62 70.12 L56.62 71.25 L57.50 72.00 L58.38 72.38 L58.62 72.62 L59.62 73.12 L60.25 73.75 L62.00 75.00 L62.88 75.12 L63.12 75.00 L63.50 74.50 L63.38 74.12 L62.88 73.62 L62.75 73.62 L61.12 72.25 L59.25 71.00 L57.62 70.12 L56.12 69.00 L53.62 67.62 L52.88 67.12 L52.38 66.62 L52.25 66.38 L52.25 65.75 L52.62 65.00 L52.62 64.62 L52.88 64.00 L53.00 62.62 L53.12 62.50 L53.12 61.75 L53.25 61.62 L53.25 61.12 L53.38 61.00 L53.38 60.50Z M64.38 54.75 L63.75 55.12 L63.00 55.88 L62.50 56.62 L62.50 56.88 L62.25 57.25 L62.12 58.12 L62.00 58.25 L62.00 60.50 L62.12 60.62 L62.25 62.00 L62.38 62.12 L62.38 62.50 L62.50 62.62 L62.50 63.00 L62.62 63.12 L62.75 63.75 L63.88 66.00 L64.00 66.62 L64.50 67.50 L65.50 68.50 L67.00 69.25 L67.50 69.62 L67.75 69.62 L68.25 69.88 L68.75 69.88 L68.88 70.00 L70.12 70.00 L70.25 69.88 L70.88 69.88 L71.00 69.75 L71.25 69.75 L72.38 69.00 L73.25 68.62 L74.75 67.12 L75.25 66.38 L75.25 66.12 L75.50 65.75 L75.62 65.00 L75.75 64.88 L75.75 62.75 L75.00 61.25 L75.00 61.00 L74.88 60.75 L71.50 57.38 L71.12 57.12 L70.00 56.62 L69.12 56.00 L67.88 55.62 L65.75 54.50 L65.00 54.50 L64.62 54.75Z M64.75 56.62 L65.00 56.62 L65.12 56.50 L65.88 56.50 L66.25 56.75 L67.62 57.12 L69.62 58.12 L71.00 59.12 L71.75 59.88 L71.75 60.00 L72.88 61.00 L73.50 61.88 L73.88 62.62 L73.88 62.88 L74.00 63.00 L74.00 63.62 L74.12 63.75 L74.12 64.25 L74.00 64.38 L73.88 65.25 L73.12 66.50 L71.12 68.00 L70.88 68.00 L70.38 68.25 L69.25 68.38 L69.12 68.25 L68.75 68.25 L68.00 67.88 L67.75 67.88 L66.62 67.25 L65.88 66.50 L65.62 65.88 L65.38 65.62 L65.00 64.88 L64.88 64.25 L64.12 62.88 L64.00 61.88 L63.88 61.75 L63.88 60.88 L63.75 60.75 L63.75 59.75 L63.62 59.62 L63.62 58.88 L63.75 58.75 L63.75 58.00 L63.88 57.88 L63.88 57.62Z M77.38 47.75 L77.25 47.88 L76.00 48.00 L74.00 48.88 L72.62 49.00 L72.12 49.38 L72.00 49.62 L72.00 50.25 L72.75 51.75 L73.12 53.75 L73.50 54.38 L73.50 54.62 L74.00 55.88 L74.12 56.62 L74.75 57.75 L75.00 58.75 L75.25 59.12 L75.25 59.38 L75.50 59.75 L75.50 60.00 L76.00 61.00 L76.00 61.25 L76.38 62.00 L76.88 62.62 L77.12 63.12 L77.12 63.38 L77.62 63.88 L77.88 64.00 L78.38 64.00 L78.75 63.62 L78.88 63.12 L77.88 61.12 L77.88 60.88 L77.62 60.62 L77.25 59.88 L77.25 59.38 L77.50 59.00 L77.75 58.88 L78.88 58.88 L79.00 59.00 L79.88 59.12 L80.75 59.50 L81.12 59.50 L81.62 59.75 L82.00 59.75 L82.12 59.88 L82.50 59.88 L82.62 60.00 L83.00 60.00 L83.12 60.12 L83.50 60.12 L83.62 60.25 L84.00 60.25 L84.12 60.38 L84.50 60.38 L85.12 60.62 L86.38 60.62 L86.62 60.50 L86.88 60.12 L86.88 59.50 L86.25 59.00 L85.50 59.00 L85.38 58.88 L84.62 58.88 L84.50 58.75 L83.50 58.62 L83.12 58.38 L82.88 58.38 L82.00 58.00 L81.12 57.88 L80.50 57.38 L80.50 57.00 L80.88 56.38 L82.38 55.00 L82.75 54.38 L82.88 53.62 L83.00 53.50 L83.00 51.88 L82.88 51.75 L82.75 51.12 L82.12 50.25 L81.75 49.38 L81.50 49.00 L80.75 48.38 L79.75 47.88 L79.25 47.88 L79.12 47.75Z M79.12 49.38 L79.75 49.75 L80.62 50.62 L81.38 52.38 L81.38 53.12 L81.25 53.25 L81.25 53.50 L80.50 54.62 L79.50 55.50 L77.50 56.62 L76.62 56.75 L75.88 56.12 L75.75 55.75 L75.38 55.25 L75.38 55.00 L74.75 53.38 L74.62 52.50 L74.38 52.12 L74.38 51.75 L74.25 51.62 L74.38 50.88 L75.12 50.12 L76.75 49.50 L78.00 49.38 L78.12 49.25 L78.25 49.38Z M90.12 42.12 L90.00 42.25 L88.62 42.38 L88.50 42.50 L87.12 42.88 L86.25 43.38 L84.75 45.00 L84.50 45.62 L84.50 46.75 L84.75 47.38 L85.12 47.88 L87.12 49.75 L87.88 51.00 L88.12 51.88 L88.88 53.25 L89.00 53.88 L89.50 54.62 L89.88 55.62 L89.88 56.88 L89.75 57.00 L89.75 58.25 L89.88 58.50 L90.62 59.12 L91.00 59.12 L91.12 59.25 L92.00 59.25 L92.12 59.12 L92.62 59.12 L92.75 59.00 L93.62 58.88 L95.62 57.88 L96.38 57.25 L97.12 56.88 L97.88 56.25 L99.00 55.62 L99.62 55.00 L100.88 54.25 L101.75 53.38 L102.12 52.75 L102.12 52.50 L102.38 52.12 L102.38 51.75 L102.50 51.62 L102.50 50.62 L102.38 50.50 L102.25 49.88 L101.50 49.12 L100.88 48.88 L99.75 48.75 L99.62 48.62 L98.75 48.62 L98.62 48.75 L97.75 48.75 L97.62 48.88 L96.00 48.88 L95.75 48.75 L95.50 48.38 L95.50 45.75 L95.38 45.62 L95.38 45.00 L95.25 44.88 L95.25 44.50 L95.00 44.12 L95.00 43.88 L94.62 43.25 L93.88 42.62 L93.38 42.50 L93.00 42.25 L92.50 42.25 L92.38 42.12Z M88.00 44.25 L88.25 44.25 L88.75 44.00 L89.38 44.00 L89.50 43.88 L91.00 43.88 L91.12 43.75 L91.75 43.75 L91.88 43.88 L92.75 44.00 L93.12 44.25 L93.62 44.88 L93.75 45.62 L93.88 45.75 L93.88 47.88 L93.75 48.00 L93.75 48.38 L93.12 49.12 L93.00 49.12 L91.25 50.75 L91.12 51.00 L91.12 51.75 L91.38 52.00 L91.62 52.00 L91.75 52.12 L92.62 52.12 L92.75 52.00 L93.12 52.00 L93.25 51.88 L94.25 51.62 L95.12 51.12 L95.38 51.12 L96.62 50.62 L97.12 50.62 L97.25 50.50 L97.75 50.50 L97.88 50.38 L98.38 50.38 L98.50 50.25 L99.88 50.25 L100.38 50.50 L100.75 51.00 L100.75 51.88 L100.62 52.12 L99.25 53.38 L95.12 56.25 L93.50 57.12 L92.50 57.25 L92.00 56.75 L91.75 56.25 L91.50 55.25 L90.88 54.00 L90.62 53.00 L89.25 50.38 L89.25 50.12 L88.88 49.25 L88.12 48.50 L88.12 48.38 L86.38 46.75 L86.25 46.50 L86.25 45.75 L86.38 45.50 L86.88 45.00Z M98.50 35.62 L97.88 35.62 L97.12 36.25 L97.12 36.50 L97.00 36.62 L97.00 37.50 L97.12 37.75 L97.62 38.12 L98.25 38.00 L98.88 37.25 L99.00 36.38 L98.88 36.25 L98.88 36.00Z M103.00 34.00 L102.25 34.00 L101.88 34.38 L101.62 34.88 L101.62 36.12 L101.75 36.38 L102.25 36.75 L102.75 36.62 L103.12 36.25 L103.38 35.62 L103.50 34.62Z\"/></svg>"};
+
+/* menu icons: thin, sharp, geometric (24x24, 1.5 px lines, square ends) */
+const ICONS = {
+  sound:   '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M4 10.5v3M8 7.5v9M12 4.5v15M16 8.5v7M20 11v2"/></svg>',
+  products: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M7 5H4v14h3M17 5h3v14h-3"/><rect x="10" y="10" width="4" height="4" fill="currentColor" stroke="none"/></svg>',
+  lab:     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><rect x="4" y="15" width="5" height="5"/><rect x="9.5" y="9.5" width="5" height="5"/><rect x="15" y="4" width="5" height="5" fill="currentColor"/></svg>',
+  shop:    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M5 9h14v11H5z"/><path d="M9 9V6.5a3 3 0 0 1 6 0V9"/></svg>',
+};
+
+/* ===== CONTACT: fill these in, and the Contact / Press pages update ===== */
+const CONTACT = {
+  instagram: 'inx.orb',      // without the @
+  email: '',                 // e.g. 'hello@inxorb.com', left empty = not shown
+};
 /* WORKS, LOG and SHOP live in data/works.js, data/log.js and data/shop.js */
 const WORKS = window.WORKS || [], LOG = window.LOG || [], SHOP = window.SHOP || [];
 
@@ -360,39 +505,114 @@ function paintCovers() {
 }
 
 function nav(current) {
-  $('nav').innerHTML = CATEGORIES.filter(c => c.menu !== false).map(c => `<a href="#${c.id}" class="nav-a${c.id === 'shop' ? ' nav-shop' : ''} text-neutral-400 hover:text-white transition" ${c.id === current ? 'aria-current="page"' : ''}>${esc(c.name)}</a>`).join('');
+  $('nav').innerHTML = CATEGORIES.filter(c => c.menu !== false).map(c =>
+    `<a href="#${c.id}" class="sq${c.id === 'shop' ? ' sq-shop' : ''}" aria-label="${esc(c.name)}" title="${esc(c.name)}" ${c.id === current ? 'aria-current="page"' : ''}><span class="ink">${ICONS[c.id] || ''}</span><em class="mono">${esc(c.name)}</em></a>`).join('');
   $('fnav').innerHTML = CATEGORIES.filter(c => c.menu !== false).map(c => `<a href="#${c.id}" class="hover:text-white">${esc(c.name)} &rarr;</a>`).join('');
   $('flog').classList.toggle('on', current === 'log');
 }
 
 const SIGNALS = [                                         /* points of interest around the planet (angle in degrees, distance in planet radii) */
   { id:'sound',   a:-48,  d:1.32 },
-  { id:'dedcyte', a:196,  d:1.38 },
+  { id:'products', a:196,  d:1.38 },
   { id:'lab',     a:105,  d:1.3 },
   { id:'shop',    a:28,   d:1.34 },
 ];
+/* home, part two (the white part): show what's being made */
+const YT = { channel: 'https://www.youtube.com/@dedcyte', uploads: 'UUe2a0v8cuDrzBMDeegeRJ2w' };   /* DEDCYTE's YouTube; the video box plays its latest uploads */
+function showcaseHTML() {
+  const d = work('dedcyte') || {}, more = ['inx-pen', '13800000000'].map(work).filter(Boolean);
+  return `
+    <div class="sc">
+      <div class="sc-text">
+        <p class="mono sc-kick">PRODUCTS / NOW BUILDING</p>
+        <h2 class="sc-title">DEDCYTE</h2>
+        <p class="sc-line">${esc(d.line || '')}</p>
+        <div class="sc-btns"><a class="sc-btn" href="#dedcyte">Explore DEDCYTE</a><a class="sc-btn ghost" href="${YT.channel}" target="_blank" rel="noopener">YouTube ↗</a></div>
+      </div>
+      <div class="sc-video" id="scv">
+        ${d.image ? `<img class="sc-poster" src="${esc(d.image)}" alt="" loading="lazy">` : cover(d, 'sc-poster')}
+        <button type="button" class="sc-play" data-play aria-label="Play DEDCYTE videos"><i></i><span class="mono">WATCH THE DEVLOG</span></button>
+      </div>
+    </div>
+    <div class="sc-more">${more.map(w => `<a class="sc-card" href="#${w.id}">${cover(w, 'sc-cov')}<span class="mono">${esc(w.title)}</span><em class="mono">${esc(w.status || '')}</em></a>`).join('')}</div>`;
+}
+function startShowcase() {
+  const b = document.querySelector('[data-play]'); if (!b) return;
+  b.addEventListener('click', () => {               /* YouTube only loads once someone presses play */
+    $('scv').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=${YT.uploads}&autoplay=1&rel=0" title="DEDCYTE on YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+  });
+}
 function viewHome() {
-  document.body.classList.add('immersive');
+  document.body.classList.add('immersive', 'homedyn');
   app.innerHTML = `
-    <section class="full home-full">
+    <section class="full home-full" id="hhero">
       <canvas class="ht ht-ring" data-seed="11" aria-hidden="true"></canvas>
       <div id="orb" aria-hidden="true"><canvas id="orb-cv"></canvas></div>
-      <div class="full-shade" style="background:linear-gradient(to top,rgba(0,0,0,.85),rgba(0,0,0,0) 45%)"></div>
-      <nav class="signals" aria-label="Explore">${SIGNALS.map((g, i) => { const c = CATEGORIES.find(c => c.id === g.id); return c ? `<a class="sig${g.id === 'shop' ? ' hot' : ''}" href="#${g.id}" data-sig="${i}" style="animation-delay:${(i * .7).toFixed(1)}s"><i></i><span class="mono">${esc(c.name)}</span></a>` : ''; }).join('')}</nav>
       <div class="full-in">
         <p class="mono full-kick">OUT OF ORB</p>
         <h1 style="font-size:min(15vw,220px)">Inxorb</h1>
-        <p class="full-line">An independent universe unfolding through sound, motion, and hardware. Look around.</p>
       </div>
+      <button class="full-down" type="button" data-down aria-label="Scroll down"><span class="mono">scroll</span><i></i></button>
+    </section>
+    <div id="more"></div>
+    <section class="notebook" id="notebook">
+      <div class="nb-in">${showcaseHTML()}</div>
+      <a class="nb-link mono" href="#jump">It starts with a jump →</a>
     </section>`;
-  paintCovers(); startOrb();
+  paintCovers(); startOrb(); homeScroll(); startShowcase();
+}
+/* black → white as you scroll, like turning a page */
+let homeRAF = 0;
+function homeScroll() {
+  const hero = $('hhero'), nb = $('notebook'); if (!hero || !nb) return;
+  const tick = () => {
+    if (!hero.isConnected) { removeEventListener('scroll', onS); return; }
+    const vh = innerHeight, y = scrollY, hh = hero.offsetHeight;
+    const p = Math.min(1, Math.max(0, (y - hh * .35) / (hh * .5)));          /* 0 = black, 1 = white */
+    const c = Math.round(p * 245), c2 = Math.round(p * 242);
+    document.body.style.backgroundColor = `rgb(${c},${c},${c2})`;
+    hero.style.opacity = (1 - p * .9).toFixed(3);
+    document.body.classList.toggle('onlight', p > .55);
+  };
+  const onS = () => { cancelAnimationFrame(homeRAF); homeRAF = requestAnimationFrame(tick); };
+  addEventListener('scroll', onS, { passive: true }); addEventListener('resize', onS); tick();
 }
 
 function viewCategory(c) {
+  if (c.id === 'sound') return viewSound(c);
   const list = WORKS.filter(w => w.tags.includes(c.id));
   app.innerHTML = hero({ look: c.look, kick: c.kick, title: c.name, line: c.line }) + `<section class="px-6 py-16 max-w-5xl mx-auto">
     ${list.length ? `<div class="grid grid-cols-1 md:grid-cols-2 gap-6">${list.map(card).join('')}</div>` : `<p class="mono text-sm text-neutral-500">Nothing here yet. Soon.</p>`}
   </section>`;
+  paintCovers();
+}
+
+/* SOUND: a discography, like digging through a record shop crate */
+function viewSound(c) {
+  const recs = WORKS.filter(w => w.tags.includes('sound'));
+  const cat = i => 'INX-' + String(recs.length - i).padStart(3, '0');
+  const empty = Math.max(0, (innerWidth < 700 ? 2 : 4) - recs.length);
+  app.innerHTML = hero({ look: c.look, kick: c.kick, title: c.name, line: c.line, short: true }) + `
+    <section class="disco">
+      <div class="disco-bar mono"><span>DISCOGRAPHY</span><span>${String(recs.length).padStart(2, '0')} ${recs.length === 1 ? 'RELEASE' : 'RELEASES'}</span></div>
+      <div class="crate">
+        ${recs.map((w, i) => `
+        <a class="rec" href="#${w.id}">
+          <div class="rec-art">
+            <div class="disc" aria-hidden="true"><i></i></div>
+            ${w.cover ? `<img class="sleeve" src="${esc(w.cover)}" alt="${esc(w.title)} artwork" loading="lazy">` : cover(w, 'sleeve')}
+          </div>
+          <p class="mono rec-cat">${cat(i)} · ${esc(w.year || '')}</p>
+          <h3 class="rec-title">${esc(w.title)}</h3>
+          <p class="mono rec-kind">${esc(w.kind || 'Release')} · ${esc(w.status || '')}</p>
+        </a>`).join('')}
+        ${Array.from({ length: empty }, (_, k) => `
+        <div class="rec rec-soon" aria-hidden="true">
+          <div class="rec-art"><div class="sleeve"><span class="mono">${'INX-' + String(recs.length + k + 1).padStart(3, '0')}</span></div></div>
+          <p class="mono rec-cat">Soon</p>
+        </div>`).join('')}
+      </div>
+    </section>`;
   paintCovers();
 }
 
@@ -463,7 +683,7 @@ function makeLife(cv) {
 }
 function drawLife(cv, t) {
   if (!cv._W) return;
-  const g = cv.getContext('2d'), W = cv._W, H = cv._H, n = cv._n, col = cv._hot ? '255,59,31' : '255,255,255';
+  const g = cv.getContext('2d'), W = cv._W, H = cv._H, n = cv._n, col = cv._hot ? '255,59,31' : cv.hasAttribute('data-ink') ? '10,10,10' : '255,255,255';
   g.setTransform(cv._dpr, 0, 0, cv._dpr, 0, 0); g.clearRect(0, 0, W, H);
   const tt = STILL ? 0 : t;
   if (cv._pts) {                                        /* stippled picture: each dot trembles around its place */
@@ -485,7 +705,7 @@ function drawLife(cv, t) {
   g.font = '500 12px "JetBrains Mono", monospace';
   for (const q of cv._glyphs) {
     if (!STILL && Math.random() < .03) q.c = GLYPHS[(Math.random() * GLYPHS.length) | 0];
-    g.fillStyle = cv._hot ? 'rgba(255,59,31,.75)' : 'rgba(255,255,255,.42)';
+    g.fillStyle = cv._hot ? 'rgba(255,59,31,.75)' : cv.hasAttribute('data-ink') ? 'rgba(10,10,10,.5)' : 'rgba(255,255,255,.42)';
     g.fillText(q.c, q.x, q.y);
   }
 }
@@ -556,16 +776,54 @@ function viewFull(w) {
   const process = LOG.filter(l => l.part === w.id);
   const act = w.action || {};
   const btn = act.label ? (act.href ? `<a class="full-btn" href="${esc(act.href)}">${esc(act.label)}</a>` : `<span class="full-btn off">${esc(act.label)}</span>`) : '';
-  app.innerHTML = hero({ look: w.look, invert: w.invert, kick: `${w.kind || catName(w.tags[0])} · ${w.status} · ${w.year}`, title: w.title, line: w.line, btn }) + `
+  app.innerHTML = hero({ look: w.look, invert: w.invert, kick: `${w.tags.includes('products') ? 'Products / ' : ''}${w.kind || catName(w.tags[0])} · ${w.status} · ${w.year}`, title: w.title, line: w.line, btn }) + `
     <article class="px-6 py-20 max-w-5xl mx-auto">
-      <p class="text-xl md:text-2xl text-neutral-300 font-light leading-relaxed max-w-3xl">${esc(w.about)}</p>
-      ${(w.sections || []).map(sec => `<section class="wsec"><h2 class="mono">${esc(sec.title)}</h2>${String(sec.text).split(/\n\s*\n/).map(p => `<p>${esc(p.trim())}</p>`).join('')}</section>`).join('')}
+      ${w.about ? `<p class="text-xl md:text-2xl text-neutral-300 font-light leading-relaxed max-w-3xl">${esc(w.about)}</p>` : ''}
+      ${w.image ? `<figure class="wimg"><img src="${esc(w.image)}" alt="${esc(w.title)}" loading="lazy"></figure>` : ''}
+      ${(w.showSections ? w.sections || [] : []).map(sec => `<section class="wsec"><h2 class="mono">${esc(sec.title)}</h2>${String(sec.text).split(/\n\s*\n/).map(p => `<p>${esc(p.trim())}</p>`).join('')}</section>`).join('')}
       <div class="flex flex-wrap gap-2 mt-8">${w.tags.map(t => `<a href="#${t}" class="tag hover:text-white">${esc(catName(t))}</a>`).join('')}</div>
       ${process.length ? `<div class="mt-16"><h2 class="text-sm text-neutral-500 mb-2">The process</h2>
         ${process.map(l => `<a href="#${l.id}" class="flex justify-between gap-4 py-4 border-b border-neutral-900 text-neutral-300 hover:text-white">
           <span><span class="mono text-xs text-neutral-500 mr-4">${code(l)}</span>${esc(l.title)}</span><span class="mono text-xs text-neutral-500 whitespace-nowrap">${niceDate(l.date)}</span></a>`).join('')}</div>` : ''}
     </article>`;
   paintCovers();
+}
+
+/* ---------- Contact / Press / Privacy: quiet white pages ---------- */
+function viewInfo(id) {
+  const ig = CONTACT.instagram ? `<a href="https://instagram.com/${esc(CONTACT.instagram)}" rel="noopener">@${esc(CONTACT.instagram)}</a>` : '';
+  const mail = CONTACT.email ? `<a href="mailto:${esc(CONTACT.email)}">${esc(CONTACT.email)}</a><span class="mono addr">${esc(CONTACT.email)}</span>` : '';
+  const PAGES = {
+    contact: { t:'Contact', mark:'squiggle', body:`
+      <p>Say hello, ask something, or just tell me what you found here.</p>
+      <dl>${mail ? `<dt class="mono">Email</dt><dd>${mail}</dd>` : ''}${ig ? `<dt class="mono">Instagram</dt><dd>${ig}</dd>` : ''}</dl>` },
+    press: { t:'Press', mark:'inxorb', body:`
+      <p>Inxorb is an independent universe made by one person: music, a game, and small objects, all made in-house.</p>
+      <dl>
+        <dt class="mono">Projects</dt><dd>DEDCYTE (a game) · 13,800,000,000 (music) · INX PEN (an object)</dd>
+        <dt class="mono">Logo</dt><dd><a href="inx_logo.svg" target="_blank" rel="noopener">inx_logo.svg</a></dd>
+        <dt class="mono">Contact</dt><dd>${mail || ig || '<a href="#contact">Contact page</a>'}</dd>
+      </dl>` },
+    privacy: { t:'Privacy', mark:'eye', body:`
+      <p>Short version: this site doesn't track you.</p>
+      <ul>
+        <li>No accounts, no cookies, no analytics, no ads, no tracking pixels.</li>
+        <li>Nothing you do here is saved or sent anywhere by this site.</li>
+        <li>The site is hosted on Vercel, which keeps standard server logs (such as IP addresses) to run and protect the service.</li>
+        <li>To show its fonts and styles, pages load files from Google Fonts and the Tailwind CSS CDN. Like any website, those services see your IP address when your browser asks for the files.</li>
+        <li>The DEDCYTE video on the home page comes from YouTube, in its privacy-enhanced mode. Nothing loads from YouTube until you press play. After that, YouTube's own privacy policy applies.</li>
+        <li>If you write to me, I only use your message to reply. I never sell or share it.</li>
+        <li>The shop isn't open yet. When it is, payments will be handled by a payment provider, and this page will say which one.</li>
+      </ul>
+      <p class="mono small">Last updated: December 19, 2026</p>` },
+  };
+  const pg = PAGES[id];
+  document.body.classList.add('light');
+  app.innerHTML = `<article class="info">
+    <span class="info-mark" aria-hidden="true">${HAND[pg.mark]}</span>
+    <h1>${pg.t}</h1>
+    ${pg.body}
+  </article>`;
 }
 
 /* ---------- Log: a simple white drawer, tabs in order ---------- */
@@ -789,7 +1047,7 @@ function startStages() {
   if (stages.length) loop();
 }
 
-/* ---------- router: #home #sound #log #write #shop #dedcyte #the-fish #buy-object-01 ---------- */
+/* ---------- router: #home #sound #log #write #shop #products #dedcyte #jump #buy-object-01 ---------- */
 let shown = '', firstRoute = true;
 function route() {
   const id = (location.hash || '#home').slice(1) || 'home';
@@ -798,12 +1056,15 @@ function route() {
   firstRoute = false;
   const c = CATEGORIES.find(c => c.id === id), w = work(id), l = entry(id), p = product(id);
   if (l) {
-    if (shown !== 'log') { stopOrb(); cancelAnimationFrame(spin); document.body.classList.remove('immersive'); nav('log'); viewLog(); shown = 'log'; window.scrollTo(0, 0); }
+    if (shown !== 'log') { stopOrb(); cancelAnimationFrame(spin); document.body.classList.remove('immersive', 'light', 'homedyn', 'onlight'); document.body.style.backgroundColor = ''; nav('log'); viewLog(); shown = 'log'; window.scrollTo(0, 0); }
     openSheet(l); return;
   }
   if (wrap.classList.contains('open')) closeSheet();
   stopOrb(); cancelAnimationFrame(spin); document.body.classList.remove('immersive');
-  if (w) { nav(CATEGORIES.some(c => c.id === w.id) ? w.id : w.tags[0]); viewFull(w); window.scrollTo(0, 0); }
+  document.body.classList.remove('homedyn', 'onlight'); document.body.style.backgroundColor = '';
+  document.body.classList.toggle('light', ['contact', 'press', 'privacy'].includes(id));
+  if (['contact', 'press', 'privacy'].includes(id)) { nav(''); viewInfo(id); window.scrollTo(0, 0); }
+  else if (w) { nav(CATEGORIES.some(c => c.id === w.id) ? w.id : w.tags[0]); viewFull(w); window.scrollTo(0, 0); }
   else if (id === 'log') { if (shown !== 'log') { nav('log'); viewLog(); window.scrollTo(0, 0); } }
   else if (id === 'write') { nav('log'); viewWrite(); window.scrollTo(0, 0); }
   else if (id === 'shop') { nav('shop'); viewShop(); window.scrollTo(0, 0); }
@@ -819,6 +1080,7 @@ let frame = 0;
 /* ---------- the orb: a slowly turning planet printed in halftone dots ---------- */
 let orbRO = null;
 function startOrb() {
+  const INK = document.body.classList.contains('light') ? '10,10,10' : '255,255,255';
   const cv = $('orb-cv'); if (!cv) return;
   const g = cv.getContext('2d'), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let W = 0, H = 0, dpr = 1;
@@ -850,8 +1112,7 @@ function startOrb() {
     place(cx, cy, R);
     const rot = t * .00006, cr = Math.cos(rot), sr = Math.sin(rot);
     const L = [-.55, -.45, .7], ll = Math.hypot(...L); L[0] /= ll; L[1] /= ll; L[2] /= ll;
-    const ring = (a0, a1) => { g.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 260; i++) { const a = a0 + (a1 - a0) * i / 260, j = Math.sin(i * 12.9898) * .5; const x = cx + Math.cos(a) * R * 1.5, y = cy + Math.sin(a) * R * .34; const rx = x - cx, ry = y - cy; g.fillRect(cx + rx * Math.cos(-.28) - ry * Math.sin(-.28) + j, cy + rx * Math.sin(-.28) + ry * Math.cos(-.28) + j, 1.2, 1.2); } };
-    ring(Math.PI, Math.PI * 2);                                           /* back half of the ring, behind the planet */
+    const ring = (a0, a1) => { g.fillStyle = `rgba(${INK},.5)`; for (let i = 0; i < 260; i++) { const a = a0 + (a1 - a0) * i / 260, j = Math.sin(i * 12.9898) * .5; const x = cx + Math.cos(a) * R * 1.5, y = cy + Math.sin(a) * R * .34; const rx = x - cx, ry = y - cy; g.fillRect(cx + rx * Math.cos(-.28) - ry * Math.sin(-.28) + j, cy + rx * Math.sin(-.28) + ry * Math.cos(-.28) + j, 1.2, 1.2); } };
     if (!pts || pts.R !== R) {                                            /* random points on a sphere = stipple */
       pts = []; pts.R = R; const N = Math.round(Math.min(LITE ? 11000 : 26000, R * R * (LITE ? .14 : .3)));
       for (let i = 0; i < N; i++) { const u = Math.random() * 2 - 1, th = Math.random() * 6.2832, q = Math.sqrt(1 - u * u); pts.push([q * Math.cos(th), u, q * Math.sin(th), Math.random()]); }
@@ -864,10 +1125,9 @@ function startOrb() {
       const k = Math.min(1, Math.pow(light, 1.2) * land + Math.pow(1 - wz, 5) * .4);
       if (p[3] > k * 1.7) continue;                                          /* brighter areas keep more dots */
       const jx = still ? 0 : (Math.random() - .5) * .8;
-      g.fillStyle = `rgba(255,255,255,${(.4 + k * .6).toFixed(2)})`;
+      g.fillStyle = `rgba(${INK},${(.4 + k * .6).toFixed(2)})`;
       g.fillRect(cx + wx * R + jx, cy + ny * R, 1.5, 1.5);
     }
-    ring(0, Math.PI);                                                     /* front half, over the planet */
   };
   let lastDraw = -1e9;
   const loop = t => { if (t - lastDraw > (LITE ? 50 : 33)) { draw(t); lastDraw = t; } frame = still ? 0 : requestAnimationFrame(loop); };   /* 30 fps is plenty for a slow spin */
