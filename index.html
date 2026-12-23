@@ -281,6 +281,23 @@ footer .look{font-size:11px;color:#6b6b66;margin-left:8px;letter-spacing:.06em}
 @media(max-width:900px){.crate{grid-template-columns:repeat(2,minmax(0,1fr));gap:44px 28px}.rec:hover .disc{transform:translateX(28%) rotate(120deg)}}
 .wimg{margin:48px 0 0}.wimg img{display:block;width:100%;height:auto}
 
+
+/* everything stays black (Dec 22): showcase + info pages in dark */
+.notebook{color:#f5f5f2}
+.sc-kick,.sc-meta{color:#777}
+.sc-title{color:#f5f5f2}
+.sc-btn{background:#f5f5f2;color:#0a0a0a;border-color:#f5f5f2}
+.sc-btn:hover{background:transparent;color:#f5f5f2}
+.sc-btn.ghost{background:transparent;color:#f5f5f2;border-color:rgba(245,245,242,.2)}
+.sc-btn.ghost:hover{border-color:#f5f5f2}
+.nb-link{color:#9a9a96;border-color:#333}.nb-link:hover{color:#f5f5f2;border-color:#f5f5f2}
+.info-mark{color:#f5f5f2}
+.info p,.info li{color:#bdbdb8}
+.info a{color:#f5f5f2}
+.info dl,.info ul{border-color:#222}.info dd,.info li{border-color:#1a1a1a}
+.info li::before{background:#f5f5f2}
+.info dt,.info .addr,.info .small{color:#777}
+
 /* ---------- SHOP ---------- */
 :root{--red:#ff3b1f}
 .shop{max-width:1180px;margin:0 auto;padding:clamp(36px,6vw,72px) max(4vw,16px) 120px}
@@ -429,11 +446,11 @@ if (LITE) document.documentElement.classList.add('lite');
    1. MENU
    ================================================================ */
 const CATEGORIES = [
-  { id:'sound',   icon:'zigzag', look:'cosmos', kick:'Section 01', name:'SOUND',   line:'Records. Pull one out.' },
-  { id:'products', icon:'eye', look:'decay', kick:'Section 02', name:'PRODUCTS', line:'Games, software and things made to use.' },
-  { id:'lab',     icon:'dots', look:'ash', kick:'Section 03', name:'LAB', line:'Experiments, tests and work in progress.' },
-  { id:'log',     look:'night', kick:'For the curious', menu:false, name:'LOG',     line:'Everything made along the way: prints, rigs, tests and mistakes.' },
-  { id:'shop',    icon:'fish', look:'ember', kick:'', name:'SHOP',    line:'Things you can take home.' },
+  { id:'sound',   icon:'zigzag', look:'cosmos', kick:'Section 01', name:'SOUND',   line:'' },
+  { id:'products', icon:'eye', look:'decay', kick:'Section 02', name:'PRODUCTS', line:'' },
+  { id:'lab',     icon:'dots', look:'ash', kick:'Section 03', name:'LAB', line:'' },
+  { id:'log',     look:'night', kick:'For the curious', menu:false, name:'LOG',     line:'' },
+  { id:'shop',    icon:'fish', look:'ember', kick:'', name:'SHOP',    line:'' },
 ];
 
 /* his own handwriting, traced to crisp shapes (they take the colour of the text around them) */
@@ -526,15 +543,14 @@ function showcaseHTML() {
       <div class="sc-text">
         <p class="mono sc-kick">PRODUCTS / NOW BUILDING</p>
         <h2 class="sc-title">DEDCYTE</h2>
-        <p class="sc-line">${esc(d.line || '')}</p>
+        ${d.line ? `<p class="sc-line">${esc(d.line)}</p>` : ''}
         <div class="sc-btns"><a class="sc-btn" href="#dedcyte">Explore DEDCYTE</a><a class="sc-btn ghost" href="${YT.channel}" target="_blank" rel="noopener">YouTube ↗</a></div>
       </div>
       <div class="sc-video" id="scv">
         ${d.image ? `<img class="sc-poster" src="${esc(d.image)}" alt="" loading="lazy">` : cover(d, 'sc-poster')}
         <button type="button" class="sc-play" data-play aria-label="Play DEDCYTE videos"><i></i><span class="mono">WATCH THE DEVLOG</span></button>
       </div>
-    </div>
-    <div class="sc-more">${more.map(w => `<a class="sc-card" href="#${w.id}">${cover(w, 'sc-cov')}<span class="mono">${esc(w.title)}</span><em class="mono">${esc(w.status || '')}</em></a>`).join('')}</div>`;
+    </div>`;
 }
 function startShowcase() {
   const b = document.querySelector('[data-play]'); if (!b) return;
@@ -559,7 +575,7 @@ function viewHome() {
       <div class="nb-in">${showcaseHTML()}</div>
       <a class="nb-link mono" href="#jump">It starts with a jump →</a>
     </section>`;
-  paintCovers(); startOrb(); homeScroll(); startShowcase();
+  paintCovers(); startOrb(); startShowcase();
 }
 /* black → white as you scroll, like turning a page */
 let homeRAF = 0;
@@ -818,7 +834,7 @@ function viewInfo(id) {
       <p class="mono small">Last updated: December 19, 2026</p>` },
   };
   const pg = PAGES[id];
-  document.body.classList.add('light');
+  /* stays black */
   app.innerHTML = `<article class="info">
     <span class="info-mark" aria-hidden="true">${HAND[pg.mark]}</span>
     <h1>${pg.t}</h1>
@@ -1062,7 +1078,7 @@ function route() {
   if (wrap.classList.contains('open')) closeSheet();
   stopOrb(); cancelAnimationFrame(spin); document.body.classList.remove('immersive');
   document.body.classList.remove('homedyn', 'onlight'); document.body.style.backgroundColor = '';
-  document.body.classList.toggle('light', ['contact', 'press', 'privacy'].includes(id));
+  document.body.classList.remove('light');
   if (['contact', 'press', 'privacy'].includes(id)) { nav(''); viewInfo(id); window.scrollTo(0, 0); }
   else if (w) { nav(CATEGORIES.some(c => c.id === w.id) ? w.id : w.tags[0]); viewFull(w); window.scrollTo(0, 0); }
   else if (id === 'log') { if (shown !== 'log') { nav('log'); viewLog(); window.scrollTo(0, 0); } }

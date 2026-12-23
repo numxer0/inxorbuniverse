@@ -17,7 +17,7 @@ window.WORKS = [
     year: '2027',
     look: 'url(works/dedcyte-01.jpg)',
     image: 'works/dedcyte-01.jpg',
-    line: 'Step into the world outside.',
+    line: '',
     about: '',   /* left empty on purpose: let the world speak for itself */
     sections: [
       { title: 'The error', text: `The machine he reached was never supposed to think for itself. Because of that one mistake, it does.
@@ -44,8 +44,8 @@ A free prologue is planned before the full game. Follow the Log to see it being 
     status: 'Mastered',
     year: '2026',
     look: 'cosmos',
-    line: 'Atmospheric score and sound design.',
-    about: 'The first INXORB release: 13.8 billion years, the age of everything, in one piece of music. Mastered, with original artwork.',
+    line: '',
+    about: '',
     action: { label: 'Release pending', href: '' }
   },
   {
@@ -57,8 +57,8 @@ A free prologue is planned before the full game. Follow the Log to see it being 
     year: '2026',
     look: 'url(works/inx-pen-shot01.jpg)',
     invert: true,
-    line: 'A slim black hex pen, designed and printed in-house.',
-    about: 'INX PEN started as a pencil and turned into the first real object from INXORB. Five versions so far, each one slimmer and simpler than the last. This is where it gets built, broken and built again.',
+    line: '',
+    about: '',
     sections: [
       { title: 'What it is', text: `A crisp hexagonal body, 8.4 mm across. A long tapered tip, a dotted grip band on all six sides, and a domed end that unscrews to change the refill. The cap posts on the back.
 
